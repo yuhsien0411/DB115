@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1566 990" width="1566" height="990" font-family="'Noto Sans CJK TC','Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#b91c1c"/></marker></defs>
+<rect width="1566" height="990" fill="#ffffff"/>
+<text x="20" y="36" text-anchor="start" font-size="20" font-weight="700" fill="#0f172a">題 1｜熱門商品即時計數 — 完整 ER 圖（PostgreSQL 資料庫 q01，期末版）</text>
+<text x="20" y="62" text-anchor="start" font-size="12.5" fill="#475569">Crow&#39;s foot 表示法：|| 恰好一個　o| 零或一個　o&lt; 零到多個　|&lt; 一到多個。7 張表，與 project/schema.sql 及資料庫實際結構一致；購物車存在 PostgreSQL（cart_items，D38），系統不使用 MongoDB。</text>
+<rect x="20" y="92" width="290" height="166" rx="6" fill="#ffffff" stroke="#134e4a" stroke-width="1.6"/>
+<path d="M20 128 V98 a6 6 0 0 1 6 -6 H304 a6 6 0 0 1 6 6 V128 Z" fill="#0f766e"/>
+<text x="165.0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">customers｜顧客</text>
+<text x="30" y="146" font-size="11" font-weight="700" fill="#b91c1c">PK</text>
+<text x="76" y="146" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">customer_id</text>
+<text x="300" y="146" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="20" y1="154" x2="310" y2="154" stroke="#e2e8f0"/>
+<text x="30" y="172" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="76" y="172" font-size="13" fill="#0f172a">name</text>
+<text x="300" y="172" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<line x1="20" y1="180" x2="310" y2="180" stroke="#e2e8f0"/>
+<text x="30" y="198" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="76" y="198" font-size="13" fill="#0f172a">email</text>
+<text x="300" y="198" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<line x1="20" y1="206" x2="310" y2="206" stroke="#e2e8f0"/>
+<text x="30" y="224" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="76" y="224" font-size="13" fill="#0f172a">city</text>
+<text x="300" y="224" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<line x1="20" y1="232" x2="310" y2="232" stroke="#e2e8f0"/>
+<text x="30" y="250" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="76" y="250" font-size="13" fill="#0f172a">signup_date</text>
+<text x="300" y="250" text-anchor="end" font-size="12" fill="#64748b">date</text>
+<rect x="410" y="92" width="290" height="216" rx="6" fill="#ffffff" stroke="#134e4a" stroke-width="1.6"/>
+<path d="M410 128 V98 a6 6 0 0 1 6 -6 H694 a6 6 0 0 1 6 6 V128 Z" fill="#0f766e"/>
+<text x="555.0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">orders｜訂單</text>
+<text x="420" y="146" font-size="11" font-weight="700" fill="#b91c1c">PK</text>
+<text x="466" y="146" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">order_id</text>
+<text x="690" y="146" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="410" y1="154" x2="700" y2="154" stroke="#e2e8f0"/>
+<text x="420" y="172" font-size="11" font-weight="700" fill="#b91c1c">FK</text>
+<text x="466" y="172" font-size="13" fill="#0f172a">customer_id</text>
+<text x="690" y="172" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="410" y1="180" x2="700" y2="180" stroke="#e2e8f0"/>
+<text x="420" y="198" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="466" y="198" font-size="13" fill="#0f172a">order_date</text>
+<text x="690" y="198" text-anchor="end" font-size="12" fill="#64748b">date</text>
+<line x1="410" y1="206" x2="700" y2="206" stroke="#e2e8f0"/>
+<text x="420" y="224" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="466" y="224" font-size="13" fill="#0f172a">status</text>
+<text x="690" y="224" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<rect x="411" y="232" width="288" height="26" fill="#ede9fe"/>
+<line x1="410" y1="232" x2="700" y2="232" stroke="#e2e8f0"/>
+<text x="420" y="250" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="466" y="250" font-size="13" fill="#0f172a">amount ※</text>
+<text x="690" y="250" text-anchor="end" font-size="12" fill="#64748b">numeric(10,2)</text>
+<path d="M411 258 H699 V302 a5 5 0 0 1 -5 5 H416 a5 5 0 0 1 -5 -5 Z" fill="#f1f5f9"/>
+<line x1="410" y1="258" x2="700" y2="258" stroke="#cbd5e1"/>
+<text x="420" y="275" font-size="11.5" fill="#475569">新訂單的 order_id 取自 q01_order_id_seq</text>
+<text x="420" y="296" font-size="11.5" fill="#475569">系統建立的訂單 status = 'pending'</text>
+<rect x="800" y="92" width="290" height="195" rx="6" fill="#ffffff" stroke="#134e4a" stroke-width="1.6"/>
+<path d="M800 128 V98 a6 6 0 0 1 6 -6 H1084 a6 6 0 0 1 6 6 V128 Z" fill="#0f766e"/>
+<text x="945.0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">order_items｜訂單明細</text>
+<text x="810" y="146" font-size="11" font-weight="700" fill="#b91c1c">PK,FK</text>
+<text x="856" y="146" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">order_id</text>
+<text x="1080" y="146" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="154" x2="1090" y2="154" stroke="#e2e8f0"/>
+<text x="810" y="172" font-size="11" font-weight="700" fill="#b91c1c">PK</text>
+<text x="856" y="172" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">line_no</text>
+<text x="1080" y="172" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="180" x2="1090" y2="180" stroke="#e2e8f0"/>
+<text x="810" y="198" font-size="11" font-weight="700" fill="#b91c1c">FK</text>
+<text x="856" y="198" font-size="13" fill="#0f172a">product_id</text>
+<text x="1080" y="198" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="206" x2="1090" y2="206" stroke="#e2e8f0"/>
+<text x="810" y="224" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="856" y="224" font-size="13" fill="#0f172a">quantity</text>
+<text x="1080" y="224" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="232" x2="1090" y2="232" stroke="#e2e8f0"/>
+<text x="810" y="250" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="856" y="250" font-size="13" fill="#0f172a">unit_price</text>
+<text x="1080" y="250" text-anchor="end" font-size="12" fill="#64748b">numeric(10,2)</text>
+<path d="M801 258 H1089 V281 a5 5 0 0 1 -5 5 H806 a5 5 0 0 1 -5 -5 Z" fill="#f1f5f9"/>
+<line x1="800" y1="258" x2="1090" y2="258" stroke="#cbd5e1"/>
+<text x="810" y="275" font-size="11.5" fill="#475569">PK (order_id, line_no)</text>
+<rect x="1190" y="92" width="290" height="242" rx="6" fill="#ffffff" stroke="#134e4a" stroke-width="1.6"/>
+<path d="M1190 128 V98 a6 6 0 0 1 6 -6 H1474 a6 6 0 0 1 6 6 V128 Z" fill="#0f766e"/>
+<text x="1335.0" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">products｜商品</text>
+<text x="1200" y="146" font-size="11" font-weight="700" fill="#b91c1c">PK</text>
+<text x="1246" y="146" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">product_id</text>
+<text x="1470" y="146" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="1190" y1="154" x2="1480" y2="154" stroke="#e2e8f0"/>
+<text x="1200" y="172" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="172" font-size="13" fill="#0f172a">name</text>
+<text x="1470" y="172" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<line x1="1190" y1="180" x2="1480" y2="180" stroke="#e2e8f0"/>
+<text x="1200" y="198" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="198" font-size="13" fill="#0f172a">category</text>
+<text x="1470" y="198" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<line x1="1190" y1="206" x2="1480" y2="206" stroke="#e2e8f0"/>
+<text x="1200" y="224" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="224" font-size="13" fill="#0f172a">price</text>
+<text x="1470" y="224" text-anchor="end" font-size="12" fill="#64748b">numeric(10,2)</text>
+<line x1="1190" y1="232" x2="1480" y2="232" stroke="#e2e8f0"/>
+<text x="1200" y="250" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="250" font-size="13" fill="#0f172a">stock</text>
+<text x="1470" y="250" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<rect x="1191" y="258" width="288" height="26" fill="#fef3c7"/>
+<line x1="1190" y1="258" x2="1480" y2="258" stroke="#e2e8f0"/>
+<text x="1200" y="276" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="276" font-size="13" fill="#0f172a">view_count ★</text>
+<text x="1470" y="276" text-anchor="end" font-size="12" fill="#64748b">bigint</text>
+<path d="M1191 284 H1479 V328 a5 5 0 0 1 -5 5 H1196 a5 5 0 0 1 -5 -5 Z" fill="#f1f5f9"/>
+<line x1="1190" y1="284" x2="1480" y2="284" stroke="#cbd5e1"/>
+<text x="1200" y="301" font-size="11.5" fill="#475569">CHECK view_count >= 0</text>
+<text x="1200" y="322" font-size="11.5" fill="#475569">DEFAULT view_count = 0</text>
+<rect x="410" y="418" width="290" height="117" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+<path d="M410 454 V424 a6 6 0 0 1 6 -6 H694 a6 6 0 0 1 6 6 V454 Z" fill="#b45309"/>
+<text x="555.0" y="442" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">order_requests｜結帳冪等 ★</text>
+<text x="420" y="472" font-size="11" font-weight="700" fill="#b91c1c">PK</text>
+<text x="466" y="472" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">request_id</text>
+<text x="690" y="472" text-anchor="end" font-size="12" fill="#64748b">uuid</text>
+<line x1="410" y1="480" x2="700" y2="480" stroke="#e2e8f0"/>
+<text x="420" y="498" font-size="11" font-weight="700" fill="#b91c1c">FK,UQ</text>
+<text x="466" y="498" font-size="13" fill="#0f172a">order_id</text>
+<text x="690" y="498" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<path d="M411 506 H699 V529 a5 5 0 0 1 -5 5 H416 a5 5 0 0 1 -5 -5 Z" fill="#f1f5f9"/>
+<line x1="410" y1="506" x2="700" y2="506" stroke="#cbd5e1"/>
+<text x="420" y="523" font-size="11.5" fill="#475569">UNIQUE (order_id)：一筆訂單最多一個識別碼</text>
+<rect x="800" y="418" width="290" height="258" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+<path d="M800 454 V424 a6 6 0 0 1 6 -6 H1084 a6 6 0 0 1 6 6 V454 Z" fill="#b45309"/>
+<text x="945.0" y="442" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">cart_items｜購物車 ★</text>
+<text x="810" y="472" font-size="11" font-weight="700" fill="#b91c1c">PK,FK</text>
+<text x="856" y="472" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">customer_id</text>
+<text x="1080" y="472" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="480" x2="1090" y2="480" stroke="#e2e8f0"/>
+<text x="810" y="498" font-size="11" font-weight="700" fill="#b91c1c">PK,FK</text>
+<text x="856" y="498" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">product_id</text>
+<text x="1080" y="498" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="506" x2="1090" y2="506" stroke="#e2e8f0"/>
+<text x="810" y="524" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="856" y="524" font-size="13" fill="#0f172a">quantity</text>
+<text x="1080" y="524" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="800" y1="532" x2="1090" y2="532" stroke="#e2e8f0"/>
+<text x="810" y="550" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="856" y="550" font-size="13" fill="#0f172a">added_price</text>
+<text x="1080" y="550" text-anchor="end" font-size="12" fill="#64748b">numeric(10,2)</text>
+<line x1="800" y1="558" x2="1090" y2="558" stroke="#e2e8f0"/>
+<text x="810" y="576" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="856" y="576" font-size="13" fill="#0f172a">added_at</text>
+<text x="1080" y="576" text-anchor="end" font-size="12" fill="#64748b">timestamptz</text>
+<path d="M801 584 H1089 V670 a5 5 0 0 1 -5 5 H806 a5 5 0 0 1 -5 -5 Z" fill="#f1f5f9"/>
+<line x1="800" y1="584" x2="1090" y2="584" stroke="#cbd5e1"/>
+<text x="810" y="601" font-size="11.5" fill="#475569">PK (customer_id, product_id)</text>
+<text x="810" y="622" font-size="11.5" fill="#475569">CHECK quantity BETWEEN 1 AND 10000</text>
+<text x="810" y="643" font-size="11.5" fill="#475569">CHECK added_price >= 0</text>
+<text x="810" y="664" font-size="11.5" fill="#475569">DEFAULT added_at = now()</text>
+<rect x="1190" y="418" width="290" height="237" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+<path d="M1190 454 V424 a6 6 0 0 1 6 -6 H1474 a6 6 0 0 1 6 6 V454 Z" fill="#b45309"/>
+<text x="1335.0" y="442" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">view_flush_log｜回寫紀錄 ★</text>
+<text x="1200" y="472" font-size="11" font-weight="700" fill="#b91c1c">PK</text>
+<text x="1246" y="472" font-size="13" fill="#0f172a" font-weight="700" text-decoration="underline">flush_id</text>
+<text x="1470" y="472" text-anchor="end" font-size="12" fill="#64748b">bigserial</text>
+<line x1="1190" y1="480" x2="1480" y2="480" stroke="#e2e8f0"/>
+<text x="1200" y="498" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="498" font-size="13" fill="#0f172a">run_id</text>
+<text x="1470" y="498" text-anchor="end" font-size="12" fill="#64748b">text</text>
+<line x1="1190" y1="506" x2="1480" y2="506" stroke="#e2e8f0"/>
+<text x="1200" y="524" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="524" font-size="13" fill="#0f172a">flushed_at</text>
+<text x="1470" y="524" text-anchor="end" font-size="12" fill="#64748b">timestamptz</text>
+<line x1="1190" y1="532" x2="1480" y2="532" stroke="#e2e8f0"/>
+<text x="1200" y="550" font-size="11" font-weight="700" fill="#b91c1c">FK</text>
+<text x="1246" y="550" font-size="13" fill="#0f172a">product_id</text>
+<text x="1470" y="550" text-anchor="end" font-size="12" fill="#64748b">int</text>
+<line x1="1190" y1="558" x2="1480" y2="558" stroke="#e2e8f0"/>
+<text x="1200" y="576" font-size="11" font-weight="700" fill="#b91c1c"></text>
+<text x="1246" y="576" font-size="13" fill="#0f172a">snapshot</text>
+<text x="1470" y="576" text-anchor="end" font-size="12" fill="#64748b">bigint</text>
+<path d="M1191 584 H1479 V649 a5 5 0 0 1 -5 5 H1196 a5 5 0 0 1 -5 -5 Z" fill="#f1f5f9"/>
+<line x1="1190" y1="584" x2="1480" y2="584" stroke="#cbd5e1"/>
+<text x="1200" y="601" font-size="11.5" fill="#475569">CHECK snapshot >= 0</text>
+<text x="1200" y="622" font-size="11.5" fill="#475569">DEFAULT flushed_at = clock_timestamp()</text>
+<text x="1200" y="643" font-size="11.5" fill="#475569">INDEX (run_id, flushed_at)</text>
+<line x1="310" y1="167.0" x2="410" y2="167.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="320" y1="159.0" x2="320" y2="175.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="326" y1="159.0" x2="326" y2="175.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="396" y1="167.0" x2="410" y2="158.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="396" y1="167.0" x2="410" y2="167.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="396" y1="167.0" x2="410" y2="176.0" stroke="#334155" stroke-width="1.6"/>
+<circle cx="389" cy="167.0" r="5" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<text x="360.0" y="153.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">下單</text>
+<text x="316" y="191.0" text-anchor="start" font-size="12" fill="#475569">1</text>
+<text x="404" y="191.0" text-anchor="end" font-size="12" fill="#475569">0..N</text>
+<line x1="700" y1="141.0" x2="800" y2="141.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="710" y1="133.0" x2="710" y2="149.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="716" y1="133.0" x2="716" y2="149.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="786" y1="141.0" x2="800" y2="132.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="786" y1="141.0" x2="800" y2="141.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="786" y1="141.0" x2="800" y2="150.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="780" y1="133.0" x2="780" y2="149.0" stroke="#334155" stroke-width="1.6"/>
+<text x="750.0" y="127.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">包含</text>
+<text x="706" y="165.0" text-anchor="start" font-size="12" fill="#475569">1</text>
+<text x="794" y="165.0" text-anchor="end" font-size="12" fill="#475569">1..N</text>
+<line x1="1090" y1="193.0" x2="1190" y2="193.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1104" y1="193.0" x2="1090" y2="184.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1104" y1="193.0" x2="1090" y2="193.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1104" y1="193.0" x2="1090" y2="202.0" stroke="#334155" stroke-width="1.6"/>
+<circle cx="1111" cy="193.0" r="5" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<line x1="1180" y1="185.0" x2="1180" y2="201.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1174" y1="185.0" x2="1174" y2="201.0" stroke="#334155" stroke-width="1.6"/>
+<text x="1140.0" y="179.0" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">被購買</text>
+<text x="1096" y="217.0" text-anchor="start" font-size="12" fill="#475569">0..N</text>
+<text x="1184" y="217.0" text-anchor="end" font-size="12" fill="#475569">1</text>
+<line x1="1335.0" y1="334" x2="1335.0" y2="418" stroke="#334155" stroke-width="1.6"/>
+<line x1="1327.0" y1="344" x2="1343.0" y2="344" stroke="#334155" stroke-width="1.6"/>
+<line x1="1327.0" y1="350" x2="1343.0" y2="350" stroke="#334155" stroke-width="1.6"/>
+<line x1="1335.0" y1="404" x2="1326.0" y2="418" stroke="#334155" stroke-width="1.6"/>
+<line x1="1335.0" y1="404" x2="1335.0" y2="418" stroke="#334155" stroke-width="1.6"/>
+<line x1="1335.0" y1="404" x2="1344.0" y2="418" stroke="#334155" stroke-width="1.6"/>
+<circle cx="1335.0" cy="397" r="5" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<text x="1349.0" y="381.0" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">回寫紀錄</text>
+<text x="1323.0" y="364" text-anchor="end" font-size="12" fill="#475569">1</text>
+<text x="1323.0" y="412" text-anchor="end" font-size="12" fill="#475569">0..N</text>
+<line x1="555.0" y1="308" x2="555.0" y2="418" stroke="#334155" stroke-width="1.6"/>
+<line x1="547.0" y1="318" x2="563.0" y2="318" stroke="#334155" stroke-width="1.6"/>
+<line x1="547.0" y1="324" x2="563.0" y2="324" stroke="#334155" stroke-width="1.6"/>
+<line x1="547.0" y1="408" x2="563.0" y2="408" stroke="#334155" stroke-width="1.6"/>
+<circle cx="555.0" cy="399" r="5" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<text x="569.0" y="368.0" text-anchor="start" font-size="13" font-weight="700" fill="#0f172a">網站結帳識別碼</text>
+<text x="543.0" y="338" text-anchor="end" font-size="12" fill="#475569">1</text>
+<text x="543.0" y="412" text-anchor="end" font-size="12" fill="#475569">0..1</text>
+<polyline points="1090,493.0 1140.0,493.0 1140.0,245.0 1190,245.0" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="1104" y1="493.0" x2="1090" y2="484.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1104" y1="493.0" x2="1090" y2="493.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1104" y1="493.0" x2="1090" y2="502.0" stroke="#334155" stroke-width="1.6"/>
+<circle cx="1111" cy="493.0" r="5" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<line x1="1180" y1="237.0" x2="1180" y2="253.0" stroke="#334155" stroke-width="1.6"/>
+<line x1="1174" y1="237.0" x2="1174" y2="253.0" stroke="#334155" stroke-width="1.6"/>
+<text x="1132.0" y="399.0" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">放入購物車</text>
+<text x="1096" y="517.0" text-anchor="start" font-size="12" fill="#475569">0..N</text>
+<text x="1184" y="267.0" text-anchor="end" font-size="12" fill="#475569">1</text>
+<polyline points="945.0,676 945.0,720 165.0,720 165.0,258" fill="none" stroke="#334155" stroke-width="1.6"/>
+<line x1="945.0" y1="690" x2="936.0" y2="676" stroke="#334155" stroke-width="1.6"/>
+<line x1="945.0" y1="690" x2="945.0" y2="676" stroke="#334155" stroke-width="1.6"/>
+<line x1="945.0" y1="690" x2="954.0" y2="676" stroke="#334155" stroke-width="1.6"/>
+<circle cx="945.0" cy="697" r="5" fill="#fff" stroke="#334155" stroke-width="1.6"/>
+<line x1="157.0" y1="268" x2="173.0" y2="268" stroke="#334155" stroke-width="1.6"/>
+<line x1="157.0" y1="274" x2="173.0" y2="274" stroke="#334155" stroke-width="1.6"/>
+<text x="555.0" y="712" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">擁有購物車（每位顧客一台，一件商品一列）</text>
+<text x="957.0" y="710" text-anchor="start" font-size="12" fill="#475569">0..N</text>
+<text x="177.0" y="288" text-anchor="start" font-size="12" fill="#475569">1</text>
+<rect x="1190" y="790" width="290" height="142" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1335.0" y="815" text-anchor="middle" font-size="15" font-weight="700" fill="#991b1b">Redis（計數暫存，非正本）</text>
+<line x1="1190" y1="830" x2="1480" y2="830" stroke="#fecaca"/>
+<text x="1200" y="848" font-size="12" font-weight="700" fill="#0f172a">q01:&lt;run_id&gt;:views:&lt;product_id&gt;</text>
+<text x="1470" y="848" text-anchor="end" font-size="11.5" fill="#64748b">string</text>
+<text x="1200" y="867" text-anchor="start" font-size="11" fill="#475569">整數；每次瀏覽 INCR；init 時從 view_count 載入</text>
+<line x1="1190" y1="878" x2="1480" y2="878" stroke="#fecaca"/>
+<text x="1200" y="896" font-size="12" font-weight="700" fill="#0f172a">q01:&lt;run_id&gt;:meta</text>
+<text x="1470" y="896" text-anchor="end" font-size="11.5" fill="#64748b">hash</text>
+<text x="1200" y="915" text-anchor="start" font-size="11" fill="#475569">status、started_at、baseline_sum、redis_run_id</text>
+<line x1="1335.0" y1="790" x2="1335.0" y2="657" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text x="1345.0" y="764" text-anchor="start" font-size="12" font-weight="700" fill="#991b1b">flush_worker 每 T 秒取快照</text>
+<text x="1345.0" y="780" text-anchor="start" font-size="11.5" fill="#991b1b">→ INSERT 一列紀錄</text>
+<polyline points="1480,861.0 1512.0,861.0 1512.0,271.0 1482,271.0" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr)"/>
+<text transform="translate(1526.0,566.0) rotate(90)" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">回寫 view_count = GREATEST(view_count, snapshot)</text>
+<text x="20" y="784" text-anchor="start" font-size="14" font-weight="700" fill="#0f172a">圖例與說明</text>
+<rect x="20" y="796" width="22" height="18" fill="#fef3c7" stroke="#94a3b8"/>
+<text x="52" y="810" text-anchor="start" font-size="13" fill="#334155">★ 本專題新增：products.view_count、view_flush_log；網站用的 order_requests〔D37〕、cart_items〔D38〕</text>
+<rect x="20" y="822" width="22" height="18" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="52" y="836" text-anchor="start" font-size="13" fill="#334155">※ 刻意保留的冗餘：orders.amount ＝ Σ quantity × unit_price，由 place_order() 在同一個交易寫入；只對系統建立的 pending 訂單成立（seed 的 amount 是隨機值，講評 p.27）</text>
+<rect x="20" y="848" width="22" height="18" fill="#ede9fe" stroke="#94a3b8"/>
+<text x="52" y="862" text-anchor="start" font-size="13" fill="#334155">※ Redis 方案下 products.view_count ＝ 最新一次回寫的快照（Redis 計數是暫存，PostgreSQL 是正本）</text>
+<text x="20" y="888" text-anchor="start" font-size="13" fill="#334155">不是冗餘：order_items.unit_price 是成交當下的價格、cart_items.added_price 是加入購物車當下的價格，之後調價不跟著改，從現價算不出來</text>
+<text x="20" y="914" text-anchor="start" font-size="13" fill="#334155">PK 主鍵（底線）　FK 外鍵　UQ 唯一　全部欄位皆 NOT NULL　灰底為 CHECK／DEFAULT／索引　虛線為 Redis 與回寫流程（不是外鍵）</text>
+<text x="20" y="940" text-anchor="start" font-size="13" fill="#334155">設計取捨：view_count 與 stock 同在 products 一列 → PG 方案下熱門商品的計數 UPDATE 會和下單扣庫存爭同一把行鎖（備案：拆成 product_stats）</text>
+</svg>

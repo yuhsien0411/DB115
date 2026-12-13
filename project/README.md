@@ -80,12 +80,19 @@ python3 redis/crash_test.py --interval 5 --repeat 1
 bash run_matrix.sh --dry-run   # 先看會跑哪些指令
 bash run_matrix.sh --smoke --rounds 1 --concurrency 20   # 先用 1 分鐘確認流程能跑通（寫到 results/_smoke）
 bash run_matrix.sh            # 寫到 results/<開跑當天日期>/，跨午夜也同一個資料夾；可用 --out results/<日期> 指定
+
+# 對照實驗設計書的其他實驗（同一個 --out 批次，D46）
+bash tools/make_nprod.sh                                            # 實驗 B 的資料庫 q01_nprod（只需建一次）
+bash run_matrix.sh --out results/<批次> --no-main --no-crash --crosscheck           # 工具交叉檢查（loader 打 PG）
+bash run_matrix.sh --out results/<批次> --scenarios hot5 --concurrency 200 --no-crash  # 實驗 C
+bash run_matrix.sh --out results/<批次> --crash-only --crash-t "2 10"               # 實驗 D
+bash run_matrix.sh --out results/<批次> --no-main --no-crash --nprod "1000 2000 4000 10000"  # 實驗 B
 python3 tools/summarize.py --dir results/20261106 --out results/20261106/summary.md   # 隨時可重建某一批的摘要（不給 --dir 就用最新一批）
 ```
 
 互動終端機會顯示 `- \ | /` 旋轉圖示、等待階段與已用時間；整批執行另顯示 `[目前/總數]` 與完成百分比。轉存 stderr 或 `TERM=dumb` 時自動關閉動畫。原有指令不需加參數。
 
-摘要的四張表對應題目要求：兩方案的吞吐與 p95、PG 鎖競爭代價（p95 熱點 − p95 均勻）、鎖等待取樣頻率、遺失視窗。算法與報告寫法見 [docs/design/summarize.md](docs/design/summarize.md)。
+摘要的表 1～5 對應題目要求與提案判準：兩方案的吞吐、平均延遲與 p95、PG 鎖競爭代價（p95 熱點 − p95 均勻）、鎖等待取樣頻率、遺失視窗、判準逐輪判定；表 S、A、X、B、C 逐條對照對照實驗設計書的穩定性條件與預期（D46）。W15 重跑順序見 [docs/tasks/design_doc_code_changes.md](docs/tasks/design_doc_code_changes.md) 第 13 項。算法與報告寫法見 [docs/design/summarize.md](docs/design/summarize.md)。
 
 **補跑第一批的故障實驗（`results/20261024/` 的 T=1、5 只有第 3 次，D29）**：關掉網站後執行，約 1 分鐘。若改為整批重測（`bash run_matrix.sh` 本身就含故障實驗 T=1、5 各 3 次），可不補。
 

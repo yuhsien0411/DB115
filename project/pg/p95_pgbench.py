@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One run's default, unaggregated pgbench -l logs -> nearest-rank p95.
+"""One run's default, unaggregated pgbench -l logs -> nearest-rank p95 and mean latency.
 
 Usage: python3 pg/p95_pgbench.py 'results/run01/pgbench_log.*'
 Use a separate directory for each measured run. No --aggregate-interval.
@@ -49,7 +49,8 @@ def main():
         'successful_samples': len(times_us),
         'non_success_log_rows': rejected,
         'p95_ms': times_us[index] / 1000,
-        'method': 'nearest-rank; successful transactions; one run',
+        'mean_ms': round(sum(times_us) / len(times_us) / 1000, 3),
+        'method': 'nearest-rank p95 and arithmetic mean; successful transactions; one run',
         'note': 'Use pgbench summary/stderr for complete error counts and measured TPS.'
     }, ensure_ascii=False, indent=2))
 

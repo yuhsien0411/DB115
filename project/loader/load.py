@@ -210,6 +210,7 @@ def main():
         "errors": tot["errors"],
         "success_ops_per_s": round(tot["ok"] / args.duration, 1),
         "p95_ms": None if p95 is None else round(p95 / 1000, 3),
+        "mean_ms": round(sum(lat) / len(lat) / 1000, 3) if lat else None,
         "latency_samples": len(lat),
         "hot_share_actual": round(hot / total_ok, 4) if total_ok else None,
         "worker_exitcodes_nonzero": bad,

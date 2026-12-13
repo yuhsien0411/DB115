@@ -6,6 +6,11 @@
   表 3  鎖等待取樣：Lock:transactionid 等事件出現在多少比例的取樣中（取樣，不是時間）
   表 4  Redis 遺失視窗：強制中斷後少算的上下界，與提案判準 3 的門檻比較（D41 前為「吞吐 × T」）
   表 5  三條成功判準逐輪判定（提案第四節：200 併發，3 次都成立才算通過）
+  表 S  穩定性：每格三輪吞吐 max ÷ min，> 1.10 要整格重跑（設計書第三節第 5 點）
+  表 A  設計書實驗 A 的預期逐條對照（成立／不成立）
+  表 X  工具交叉檢查：同場景、同輪 pgbench 與 loader 打 PG 的差距；Redis ÷ PG 兩種算法
+  表 B  實驗 B：q01_nprod 均勻打前 N 件的鎖等待比例與吞吐
+  表 C  實驗 C：c200 下 hot5 ÷ hot80 的吞吐、平均延遲、p95 比值
 
 作廢（RUN VOID）、對帳不一致（COUNT MISMATCH）或缺值的列不納入；只取指定的正式期長度與回寫間隔；
 同一格同一輪跑了多次時只取最後一次。有效輪數不足 3 的格會標註。
@@ -26,6 +31,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIRED = [(b, s, c) for b in ("pg", "redis") for s in ("hot80", "uniform1000") for c in (50, 200, 500)]
 HOT = ["hot80", "hot5"]
 EVENTS = ["Lock:transactionid", "Lock:tuple"]  # 同一列 UPDATE 互等時會出現的兩種行鎖等待
+STABLE_MAX = 1.10       # 設計書第三節第 5 點
+CRASH_WARMUP_S = 30     # 提案共同條件：暖機 30 秒（故障實驗也適用，設計書第三節第 7 點）
+CRITERION3_T = (1.0, 5.0)  # 提案判準 3 只涵蓋 T＝1、5；T＝2、10 是實驗 D 的延伸
 
 
 def num(v):
@@ -45,6 +53,27 @@ def fmt(v, digits=1):
 
 def pct(v):
     return "—" if v is None else f"{v * 100:.1f}%"
+
+
+def note_val(notes, key):
+    """notes 裡 key=數值 的數值；沒有回 None。"""
+    m = re.search(rf"(?:^|; ){re.escape(key)}=([-\d.]+)", notes or "")
+    try:
+        return float(m.group(1)) if m else None
+    except ValueError:
+        return None
+
+
+def ratio(a, b):
+    return a / b if a is not None and b else None
+
+
+def x(v, digits=2):
+    return "—" if v is None else f"{v:.{digits}f}×"
+
+
+def mark(ok):
+    return "—" if ok is None else ("成立" if ok else "**不成立**")
 
 
 def bad_reason(notes):
@@ -70,6 +99,9 @@ def load_runs(path, duration, interval):
             elif num(row["success_ops_per_s"]) is None or num(row["p95_ms"]) is None:
                 dropped.append((row["run_id"], "缺吞吐或 p95"))
             else:
+                if row["scenario"] == "uniformN":  # 實驗 B：每個 N 是不同的格子
+                    n = note_val(row["notes"], "nprod")
+                    row["scenario"] = f"uniformN{int(n)}" if n else "uniformN?"
                 rows.append(row)
     # 同一格同一輪補跑過：只取最後一次（run_id 結尾是時間戳）
     latest, superseded = {}, []
@@ -124,7 +156,10 @@ def cell(rows):
         "n": len(rows),
         "ops": med(num(r["success_ops_per_s"]) for r in rows),
         "p95": med(num(r["p95_ms"]) for r in rows),
+        "mean": med(num(r.get("mean_ms")) for r in rows),  # 舊批次沒有 mean_ms 欄
+        "lock": med(lock_share(r) for r in rows),
         "bad_share": bad / (ok + bad) if ok + bad else None,
+        "spread": (max(o) / min(o) if len(o := [num(r["success_ops_per_s"]) for r in rows]) > 1 and min(o) else None),
     }
 
 
@@ -134,21 +169,30 @@ def n_mark(c, need):
     return f"{c['n']}" + (" ⚠" if c["n"] < need else "")
 
 
-def table_main(g, need):
-    out = ["## 表 1　吞吐與 p95（中位數）", "",
-           "p95 只算成功的請求；「錯誤＋未知」不為 0 時，該格的 p95 可能偏低，報告要一起寫出。", "",
-           "| 併發 | 流量 | PG ops/s | PG p95 ms | Redis ops/s | Redis p95 ms | 吞吐倍數 Redis÷PG | 錯誤＋未知 PG／Redis | 有效輪數 PG／Redis |",
-           "|---:|---|---:|---:|---:|---:|---:|---|---|"]
+def table_main(g, need, all_rows):
+    out = ["## 表 1　吞吐、平均延遲與 p95（中位數）", "",
+           "延遲只算成功的請求；「錯誤＋未知」不為 0 時，該格的延遲可能偏低，報告要一起寫出。"
+           "Redis CPU＝redis-server 在正式期用掉的 CPU 秒數 ÷ 正式期秒數（1.0＝吃滿一核；遠低於 1 表示吞吐卡在負載器，設計書第三節第 6 點）。", "",
+           "| 併發 | 流量 | PG ops/s | PG 平均 ms | PG p95 ms | Redis ops/s | Redis 平均 ms | Redis p95 ms | Redis CPU | 吞吐倍數 Redis÷PG | 錯誤＋未知 PG／Redis | 有效輪數 PG／Redis |",
+           "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|"]
     for c in levels(g):
         for s in ["hot80", "uniform1000", "hot5"]:
             a, b = cell(g.get(("pg", s, c))), cell(g.get(("redis", s, c)))
             if a is None and b is None:
                 continue
-            ratio = b["ops"] / a["ops"] if a and b and a["ops"] else None
-            out.append(f"| {c} | {s} | {fmt(a and a['ops'])} | {fmt(a and a['p95'], 2)} | "
-                       f"{fmt(b and b['ops'])} | {fmt(b and b['p95'], 2)} | {fmt(ratio, 1)} | "
+            cpu = med(note_val(r["notes"], "redis_cpu_util") for r in g.get(("redis", s, c), []))
+            out.append(f"| {c} | {s} | {fmt(a and a['ops'])} | {fmt(a and a['mean'], 2)} | {fmt(a and a['p95'], 2)} | "
+                       f"{fmt(b and b['ops'])} | {fmt(b and b['mean'], 2)} | {fmt(b and b['p95'], 2)} | {fmt(cpu, 2)} | "
+                       f"{fmt(ratio(b and b['ops'], a and a['ops']), 1)} | "
                        f"{pct(a and a['bad_share'])}／{pct(b and b['bad_share'])} | "
                        f"{n_mark(a, need)}／{n_mark(b, need)} |")
+    # 設計書第三節第 4 點：課程 Redis 的 save 60 10000 可能在正式期內觸發 BGSAVE
+    redis_rows = [r for r in all_rows if r["backend"] == "redis"]
+    hit = [f"{r['scenario']}/c{r['concurrency']}/r{r['round']}（{note_val(r['notes'], 'bgsave_in_measure'):g} 次）"
+           for r in redis_rows if (note_val(r["notes"], "bgsave_in_measure") or 0) > 0]
+    unknown = sum(1 for r in redis_rows if note_val(r["notes"], "bgsave_in_measure") is None)
+    out += ["", "正式期內有 BGSAVE 的 Redis 輪次（設計書第三節第 4 點）："
+            + ("、".join(hit) if hit else "無") + (f"；另有 {unknown} 輪沒有記錄（舊版程式）" if unknown else "")]
     return out
 
 
@@ -203,6 +247,25 @@ def table_waits(g):
     return out
 
 
+def crash_load_s(r):
+    """中斷前負載跑了幾秒（crash_at − 負載開始）；舊版 notes 沒有 load_before_crash_s 時用 throughput 那段的秒數。"""
+    v = note_val(r["notes"], "load_before_crash_s")
+    if v is None:
+        m = re.search(r"/s over ([\d.]+)s", r["notes"])
+        v = float(m.group(1)) if m else None
+    return v
+
+
+def crash_loss_ratio(r):
+    """少算量 ÷（R × 0.8T）；舊版沒有 loss_ratio 欄時由 notes 的 throughput 推算（相位目標 0.8）。"""
+    v = num(r.get("loss_ratio"))
+    if v is None:
+        m = re.search(r"throughput=([\d.]+)/s", r["notes"])
+        gap, t = num(r.get("pg_gap_N_minus_P")), num(r["flush_interval_s"])
+        v = gap / (float(m.group(1)) * 0.8 * t) if m and gap is not None and t and float(m.group(1)) else None
+    return v
+
+
 def table_crash(path):
     out = ["## 表 4　Redis 遺失視窗（壓測中 SIGKILL Redis）", ""]
     rows = []
@@ -211,9 +274,11 @@ def table_crash(path):
             rows = list(csv.DictReader(f))
     if not rows:
         return out + ["尚無故障實驗資料。"]
-    out += ["少算量：已確認成功（N）卻沒進 PG 的次數，因為在途請求可能已被回寫，只能給上下界（D13）。", "",
-            "| T 秒 | 第幾次 | 中斷相位 | 實際曝光 s | 已確認 N | 少算下界 | 少算上界 | 門檻 | 上界 ÷ 門檻 | 判準 3 |",
-            "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|"]
+    out += ["少算量：已確認成功（N）卻沒進 PG 的次數，因為在途請求可能已被回寫，只能給上下界（D13）。"
+            f"負載滿 s＝中斷時負載已跑的秒數，未滿 {CRASH_WARMUP_S} 秒不符提案共同條件（暖機 30 秒）。"
+            "少算÷R·0.8T＝少算下界 ÷（R × 0.8T），R＝已確認成功次數 ÷ 負載時間（設計書實驗 D，預期 0.9–1.05）。", "",
+            "| T 秒 | 第幾次 | 中斷相位 | 實際曝光 s | 負載滿 s | 已確認 N | 少算下界 | 少算上界 | 門檻 | 上界 ÷ 門檻 | 少算÷R·0.8T | 回寫 ms 中位／最大 | 判準 3 |",
+            "|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|"]
     by_t, unusable = defaultdict(list), []
     for r in rows:
         notes = r["notes"]
@@ -228,22 +293,41 @@ def table_crash(path):
         verdict = m.group(1) if m else "—"
         n = int(r["acknowledged_N"]) if r["acknowledged_N"] else None
         t = r["flush_interval_s"]
+        load = crash_load_s(r)
+        warm_ok = load is not None and load >= CRASH_WARMUP_S
+        lr = crash_loss_ratio(r)
+        fmed, fmax = note_val(notes, "flush_ms_median"), note_val(notes, "flush_ms_max")
         why = bad_reason(notes) or (None if lo is not None and bound is not None else "notes 無法解析")
         if why:
             unusable.append(f"{r['run_id']}（{why}）")
             verdict += f" ⚠ 不計入：{why}"
         else:
-            by_t[t].append((lo, hi, verdict))
-        out.append(f"| {t} | {r['repeat']} | {phase} | {r['actual_exposure_s']} | {fmt(n)} | {fmt(lo)} | "
-                   f"{fmt(hi)} | {fmt(bound, 0)} {kind} | {pct(hi / bound if hi is not None and bound else None)} | {verdict} |")
+            by_t[t].append({"lo": lo, "hi": hi, "verdict": verdict, "warm": warm_ok, "lr": lr, "fmax": fmax})
+        if num(t) not in CRITERION3_T:
+            verdict += "（延伸，不計入判準）"
+        if not warm_ok:
+            verdict += " ⚠ 不符提案共同條件（負載未滿 30 秒）"
+        out.append(f"| {t} | {r['repeat']} | {phase} | {r['actual_exposure_s']} | {fmt(load, 1)} | {fmt(n)} | {fmt(lo)} | "
+                   f"{fmt(hi)} | {fmt(bound, 0)} {kind} | {pct(hi / bound if hi is not None and bound else None)} | "
+                   f"{fmt(lr, 3)} | {fmt(fmed, 1)}／{fmt(fmax, 1)} | {verdict} |")
     out += ["", "門檻依提案判準 3 是「最後一批成功寫入 PG 的快照取得之後，才確認成功的請求數」，由負載器逐筆記錄的回應時間計算（D41）。"
             "標「吞吐×T（舊）」的列是 D41 之前的跑法，用全程平均吞吐估計，不是提案的門檻。"]
     if unusable:
         out += ["", f"下列故障實驗不計入彙整：{', '.join(unusable)}"]
-    out += ["", "| T 秒 | 有效次數 | 少算下界中位數 | 少算上界中位數 | 判定 |", "|---:|---:|---:|---:|---|"]
+    out += ["", "設計書實驗 D 的預期：每個 T 的「少算÷R·0.8T」在 0.9–1.05，每次回寫 < 100 ms。", "",
+            "| T 秒 | 有效次數 | 負載滿 30 秒 | 少算下界中位數 | 少算上界中位數 | 少算÷R·0.8T 中位數 | 0.9–1.05 | 回寫 ms 最大 | < 100 ms | 判定 |",
+            "|---:|---:|---:|---:|---:|---:|---|---:|---|---|"]
     for t, xs in sorted(by_t.items(), key=lambda kv: float(kv[0])):
-        verdicts = ", ".join(f"{v}×{sum(1 for x in xs if x[2] == v)}" for v in sorted({x[2] for x in xs}))
-        out.append(f"| {t} | {len(xs)} | {fmt(med(x[0] for x in xs), 0)} | {fmt(med(x[1] for x in xs), 0)} | {verdicts} |")
+        verdicts = ", ".join(f"{v}×{sum(1 for e in xs if e['verdict'] == v)}" for v in sorted({e["verdict"] for e in xs}))
+        if num(t) not in CRITERION3_T:
+            verdicts += "（延伸，不計入判準）"
+        lrs = [e["lr"] for e in xs if e["lr"] is not None]
+        fmaxes = [e["fmax"] for e in xs if e["fmax"] is not None]
+        lr_ok = all(0.9 <= v <= 1.05 for v in lrs) if lrs else None
+        f_ok = max(fmaxes) < 100 if fmaxes else None
+        out.append(f"| {t} | {len(xs)} | {sum(e['warm'] for e in xs)}／{len(xs)} | {fmt(med(e['lo'] for e in xs), 0)} | "
+                   f"{fmt(med(e['hi'] for e in xs), 0)} | {fmt(med(lrs), 3)} | {mark(lr_ok)} | "
+                   f"{fmt(max(fmaxes) if fmaxes else None, 1)} | {mark(f_ok)} | {verdicts} |")
     return out
 
 
@@ -312,16 +396,175 @@ def table_criteria(runs_path, crash_path, duration, interval, conc=200, need=3):
         with open(crash_path, newline="") as f:
             crash = list(csv.DictReader(f))
     parts, c3 = [], True
-    for t in (1.0, 5.0):
+    for t in CRITERION3_T:
         xs = [r for r in crash if num(r["flush_interval_s"]) == t]
         v = [(re.search(r"criterion3=(\w+)", r["notes"]) or [None, "?"])[1] for r in xs]
         proposal = all("acks_after_last_snapshot" in r["notes"] for r in xs)
-        good = len(xs) >= need and proposal and all(x == "PASS" for x in v)
+        short = sum(1 for r in xs if (crash_load_s(r) or 0) < CRASH_WARMUP_S)
+        good = len(xs) >= need and proposal and not short and all(x == "PASS" for x in v)
         c3 &= good
         parts.append(f"T={t:g}：{len(xs)} 次（{', '.join(v) or '無'}）"
-                     + ("" if proposal or not xs else "，**用的是舊門檻（吞吐×T），不是提案的門檻**"))
-    out.append(f"- **判準 3**：{'通過' if c3 else '不通過或無法判定'}（{'；'.join(parts)}）")
+                     + ("" if proposal or not xs else "，**用的是舊門檻（吞吐×T），不是提案的門檻**")
+                     + (f"，**{short} 次負載未滿 {CRASH_WARMUP_S} 秒就中斷，不符提案共同條件**" if short else ""))
+    out.append(f"- **判準 3**：{'通過' if c3 else '不通過或無法判定'}（{'；'.join(parts)}）"
+               "；T＝2、10 是實驗 D 的延伸，不計入")
     return out
+
+
+def table_stability(g):
+    """設計書第三節第 5 點：同一格 3 輪吞吐 max ÷ min ≤ 1.10 才拿來下結論。"""
+    out = ["## 表 S　穩定性：每格三輪吞吐 max ÷ min", "",
+           f"超過 {STABLE_MAX:.2f} 的格子要整格重跑一次（手動），兩次都寫進報告。只有 1 輪的格子無法判斷。", "",
+           "| 方案 | 流量 | 併發 | 輪數 | 各輪 ops/s | max ÷ min | 判定 |", "|---|---|---:|---:|---|---:|---|"]
+    flagged = []
+    for (b, s, c), rows in sorted(g.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
+        rows = sorted(rows, key=lambda r: int(r["round"]))
+        sp = cell(rows)["spread"]
+        bad = sp is not None and sp > STABLE_MAX
+        if bad:
+            flagged.append(f"{b}/{s}/c{c}（{sp:.3f}）")
+        each = "、".join(f"r{r['round']} {fmt(num(r['success_ops_per_s']))}" for r in rows)
+        out.append(f"| {b} | {s} | {c} | {len(rows)} | {each} | {fmt(sp, 3)} | "
+                   f"{'—' if sp is None else '**要重跑**' if bad else '穩定'} |")
+    return out, flagged
+
+
+def table_expect_a(g):
+    """設計書實驗 A 的預期逐條對照；判準 1–3 見表 5。"""
+    C = lambda b, s, c: cell(g.get((b, s, c)))
+    v = lambda c, k: c[k] if c else None
+    out = ["## 表 A　設計書實驗 A 的預期對照", "",
+           "預期在正式實驗前寫定（`docs/對照實驗設計書_題01.md`），這裡只用表 1～3 的中位數對照，不調整預期。", "",
+           "| 預期 | 實測 | 結果 |", "|---|---|---|"]
+    # PG hot80 吞吐隨併發遞減
+    t = [v(C("pg", "hot80", c), "ops") for c in (50, 200, 500)]
+    ok = None if None in t else t[1] < t[0] and t[2] < t[1]
+    out.append(f"| PG hot80 吞吐 c50 → c200 → c500 遞減 | {' → '.join(fmt(a) for a in t)} ops/s | {mark(ok)} |")
+    ph, pu = C("pg", "hot80", 200), C("pg", "uniform1000", 200)
+    r = ratio(v(ph, "p95"), v(pu, "p95"))
+    out.append(f"| c200：PG p95(hot80) ÷ p95(uniform1000) ≥ 10 | {x(r)} | {mark(None if r is None else r >= 10)} |")
+    ls = v(ph, "lock")
+    out.append(f"| c200：PG hot80 鎖等待比例 > 50% | {pct(ls)}（三輪中位數，逐輪見表 5） | {mark(None if ls is None else ls > 0.5)} |")
+    diffs = []
+    for c in (50, 200, 500):
+        h, u = v(C("pg", "hot80", c), "p95"), v(C("pg", "uniform1000", c), "p95")
+        diffs.append(f"c{c} {fmt(h - u, 2) if h is not None and u is not None else '—'}")
+    out.append(f"| PG 鎖競爭代價 p95(hot80) − p95(uniform1000)，三種併發都列（提案） | {'；'.join(diffs)} ms | 照提案呈現，不判定 |")
+    ro = [v(C("redis", s, c), "ops") for s in ("hot80", "uniform1000") for c in (50, 200, 500)]
+    sp = None if None in ro or not min(ro) else max(ro) / min(ro)
+    out.append(f"| Redis 六格吞吐 max ÷ min ≤ 1.15 | {x(sp, 3)} | {mark(None if sp is None else sp <= 1.15)} |")
+    rs = [ratio(v(C("redis", "hot80", c), "p95"), v(C("redis", "uniform1000", c), "p95")) for c in (50, 200, 500)]
+    ok = None if None in rs else all(a < 1.2 for a in rs)
+    out.append(f"| Redis p95(hot80) ÷ p95(uniform1000) < 1.2（c50／c200／c500） | {'／'.join(x(a) for a in rs)} | {mark(ok)} |")
+    for s in ("hot80", "uniform1000"):
+        a = ratio(v(C("redis", s, 500), "p95"), v(C("redis", s, 50), "p95"))
+        out.append(f"| Redis {s}：p95(c500) ÷ p95(c50) 在 5–15 | {x(a, 1)} | {mark(None if a is None else 5 <= a <= 15)} |")
+    for s, lo, hi, label in (("hot80", 10, None, "≥ 10"), ("uniform1000", 2, 4, "在 2–4")):
+        rd = v(C("redis", s, 200), "ops")
+        for tool, b in (("pgbench", "pg"), ("loader", "pgl")):
+            a = ratio(rd, v(C(b, s, 200), "ops"))
+            if a is None and tool == "loader":
+                continue
+            ok = None if a is None else (a >= lo and (hi is None or a <= hi))
+            out.append(f"| c200 Redis ÷ PG 吞吐，{s} {label}（PG 用 {tool}） | {x(a, 1)} | {mark(ok)} |")
+    lu = v(pu, "lock")
+    out.append(f"| PG uniform1000 c200 鎖等待約 10%（6–14%） | {pct(lu)} | {mark(None if lu is None else 0.06 <= lu <= 0.14)} |")
+    out.append("| 判準 1 差值為 0；判準 3 成立；判準 2「打散 < 5%」可能不成立 | 見表 5 | 見表 5 |")
+    return out
+
+
+def table_crosscheck(g, need):
+    """設計書第三節第 6 點：loader 打 PG 與 pgbench 對照，相差 > 20% 要寫明工具誤差。"""
+    out = ["## 表 X　工具交叉檢查：c200 下 pgbench 與 loader 打 PG", ""]
+    rows = []
+    for s in ("hot80", "uniform1000"):
+        a = {r["round"]: r for r in g.get(("pg", s, 200), [])}
+        b = {r["round"]: r for r in g.get(("pgl", s, 200), [])}
+        for rnd in sorted(set(a) & set(b), key=int):
+            rows.append((s, rnd, a[rnd], b[rnd]))
+    if not any(g.get(("pgl", s, 200)) for s in ("hot80", "uniform1000")):
+        return out + ["尚無 loader 打 PG（`pgl`）的輪次；用 `run_matrix.sh --crosscheck` 跑。"]
+    out += ["差距＝(loader − pgbench) ÷ pgbench；絕對值超過 20% 的標 ⚠，報告要寫明工具誤差。", "",
+            "| 流量 | 輪 | pgbench ops/s | loader ops/s | 吞吐差距 | pgbench p95 ms | loader p95 ms | p95 差距 |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    flag = lambda d: "—" if d is None else f"{d * 100:+.1f}%" + (" ⚠" if abs(d) > 0.2 else "")
+    rel = lambda new, base: (new - base) / base if new is not None and base else None
+    for s, rnd, a, b in rows:
+        oa, ob, pa, pb = (num(a["success_ops_per_s"]), num(b["success_ops_per_s"]), num(a["p95_ms"]), num(b["p95_ms"]))
+        out.append(f"| {s} | {rnd} | {fmt(oa)} | {fmt(ob)} | {flag(rel(ob, oa))} | {fmt(pa, 2)} | {fmt(pb, 2)} | {flag(rel(pb, pa))} |")
+    out += ["", "c200 的 Redis ÷ PG 吞吐倍數兩種算法（設計書實驗 A 預期：hot80 ≥ 10、uniform1000 在 2–4）：", "",
+            "| 流量 | Redis ops/s | PG（pgbench） | 倍數 | PG（loader） | 倍數（同一工具） | 有效輪數 pg／pgl／redis |",
+            "|---|---:|---:|---:|---:|---:|---|"]
+    for s in ("hot80", "uniform1000"):
+        rd, pa, pb = (cell(g.get((b, s, 200))) for b in ("redis", "pg", "pgl"))
+        o = lambda c: c["ops"] if c else None
+        out.append(f"| {s} | {fmt(o(rd))} | {fmt(o(pa))} | {x(ratio(o(rd), o(pa)), 1)} | {fmt(o(pb))} | "
+                   f"{x(ratio(o(rd), o(pb)), 1)} | {n_mark(pa, need)}／{n_mark(pb, need)}／{n_mark(rd, need)} |")
+    return out
+
+
+def table_nprod(g, need, conc=200):
+    """設計書實驗 B：鎖等待 ≈ k ×（C − 1）÷ N，k 約 0.5（0.3–0.7）。"""
+    out = ["## 表 B　實驗 B：均勻打前 N 件（q01_nprod，PG，c200）", ""]
+    ns = sorted(int(s[len("uniformN"):]) for b, s, c in g if b == "pg" and c == conc
+                and s.startswith("uniformN") and s[len("uniformN"):].isdigit())
+    if not ns:
+        return out + ["尚無實驗 B 的輪次；先 `bash tools/make_nprod.sh`，再 `run_matrix.sh --no-main --no-crash --nprod \"1000 2000 4000 10000\"`。"]
+    out += ["k＝鎖等待比例 × N ÷（C − 1），設計書預期 0.3–0.7；相鄰兩個 N 的比例比值預期約 N 的反比（加倍時 0.5）。", "",
+            "| N | 鎖等待中位數 | 各輪鎖等待 | k | 比值（÷ 前一個 N） | 預期比值 | ops/s 中位數 | 有效輪數 |",
+            "|---:|---:|---|---:|---:|---:|---:|---|"]
+    prev, ops = None, []
+    for n in ns:
+        rows = sorted(g[("pg", f"uniformN{n}", conc)], key=lambda r: int(r["round"]))
+        c = cell(rows)
+        each = "、".join(pct(lock_share(r)) for r in rows)
+        k = c["lock"] * n / (conc - 1) if c["lock"] is not None else None
+        rr = ratio(c["lock"], prev[1]) if prev else None
+        out.append(f"| {n:,} | {pct(c['lock'])} | {each} | {fmt(k, 2)} | {x(rr)} | "
+                   f"{x(prev[0] / n) if prev else '—'} | {fmt(c['ops'])} | {n_mark(c, need)} |")
+        prev = (n, c["lock"])
+        ops.append(c["ops"])
+    sp = max(ops) / min(ops) if ops and None not in ops and min(ops) else None
+    out += ["", f"- 四個 N 的吞吐 max ÷ min：{x(sp, 3)}（預期 ≤ 1.15）→ {mark(None if sp is None else sp <= 1.15)}"]
+    last = cell(g.get(("pg", "uniformN10000", conc)))
+    if last and last["lock"] is not None:
+        v = last["lock"]
+        band = ("≤ 1.5%：預期成立" if v <= 0.015 else "1.5%–3%：方向成立但係數偏大（照實寫，不算否證）"
+                if v < 0.03 else "≥ 3%：否證，等鎖不只來自同列碰撞，要再看 wait_event 種類")
+        out.append(f"- N＝10,000 的鎖等待 {pct(v)}，落在 {band}")
+    return out
+
+
+def table_hot5(g, need, conc=200):
+    """設計書實驗 C：c200 下 hot5 ÷ hot80。"""
+    out = ["## 表 C　實驗 C：hot5 ÷ hot80（c200，同一批次）", ""]
+    expect = {"pg": {"ops": (0.68, 0.9), "mean": (1.1, 1.4), "p95": (None, 1.1)},
+              "redis": {"ops": (0.95, 1.05), "mean": (0.95, 1.05), "p95": (0.95, 1.05)}}
+    if not any(g.get((b, "hot5", conc)) for b in ("pg", "redis")):
+        return out + ["尚無 c200 hot5 的輪次；用 `run_matrix.sh --scenarios hot5 --concurrency 200 --no-crash` 跑。"]
+    show = lambda rng: f"≤ {rng[1]}" if rng[0] is None else f"{rng[0]}–{rng[1]}"
+    inside = lambda v, rng: None if v is None else (rng[0] is None or v >= rng[0]) and v <= rng[1]
+    out += ["| 方案 | 吞吐比 | 預期 | 平均延遲比 | 預期 | p95 比 | 預期 | 有效輪數 hot5／hot80 |",
+            "|---|---:|---|---:|---|---:|---|---|"]
+    notes = []
+    for b in ("pg", "redis"):
+        h5, h80 = cell(g.get((b, "hot5", conc))), cell(g.get((b, "hot80", conc)))
+        if not h5 or not h80:
+            continue
+        cols = []
+        for k in ("ops", "mean", "p95"):
+            v = ratio(h5[k], h80[k])
+            ok = inside(v, expect[b][k])
+            cols.append(f"{x(v)}{'' if ok is None or ok else ' ✗'} | {show(expect[b][k])}")
+            if b == "pg" and k == "ops" and v is not None and v < 0.6:
+                notes.append("PG 吞吐低於 hot80 的 0.6 倍：否證，熱門列的處理量對隊伍長度很敏感")
+            if b == "pg" and k == "p95" and v is not None and v > 1.25:
+                notes.append("PG p95 超過 hot80 的 1.25 倍：否證，hot80 的 p95 不是由熱門請求決定")
+        out.append(f"| {'PG' if b == 'pg' else 'Redis'} | {' | '.join(cols)} | {n_mark(h5, need)}／{n_mark(h80, need)} |")
+    if any(cell(g.get((b, s, conc))) and cell(g.get((b, s, conc)))["mean"] is None
+           for b in ("pg", "redis") for s in ("hot5", "hot80")):
+        notes.append("有輪次沒有 mean_ms（舊版程式），平均延遲比不完整")
+    return out + ([""] + [f"- {n}" for n in notes] if notes else [])
 
 
 def machine():
@@ -367,6 +610,7 @@ def main():
 
     valid, dropped, other, superseded = load_runs(args.runs, duration, args.interval)
     g = group(valid)
+    stability, unstable = table_stability(g)
     lines = ["# 題01 量測摘要", "",
              f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}（由 `tools/summarize.py` 從結果檔計算）",
              f"- 來源：`{os.path.relpath(args.runs, ROOT)}`、`{os.path.relpath(args.failures, ROOT)}`",
@@ -378,6 +622,9 @@ def main():
              + (f"（{', '.join(f'{a} → {b}' for a, b in superseded)}）" if superseded else ""),
              "- 每格取有效輪的中位數；⚠ 表示有效輪數少於 "
              f"{args.rounds}。p95 為 nearest-rank，單位 ms。", ""]
+    if unstable:
+        lines += [f"> ⚠ **需要重跑的格子**（三輪吞吐 max ÷ min > {STABLE_MAX:.2f}，設計書第三節第 5 點；見表 S）："
+                  f"{', '.join(unstable)}", ""]
     durations = sorted({r["measured_s"] for r in valid})
     if len(durations) > 1:
         lines += [f"> ⚠ 正式期長度不一致：{', '.join(durations)} 秒，不同長度的輪次混在同一格。", ""]
@@ -385,10 +632,12 @@ def main():
     if missing:
         lines += [f"> ⚠ 必要格有效輪數不足 {args.rounds}：{', '.join(missing)}", ""]
     if "pgl" in {r["backend"] for r in valid}:
-        lines += ["> 另有 `pgl`（PG＋統一負載器）的交叉驗證輪次，不在表 1、2 中。", ""]
-    for part in (table_main(g, args.rounds), table_lock_cost(g, args.rounds), table_waits(g),
+        lines += ["> 另有 `pgl`（PG＋統一負載器）的交叉驗證輪次，不在表 1、2 中，見表 X。", ""]
+    for part in (table_main(g, args.rounds, valid), table_lock_cost(g, args.rounds), table_waits(g),
                  table_crash(args.failures),
-                 table_criteria(args.runs, args.failures, duration, args.interval, need=args.rounds)):
+                 table_criteria(args.runs, args.failures, duration, args.interval, need=args.rounds),
+                 stability, table_expect_a(g), table_crosscheck(g, args.rounds),
+                 table_nprod(g, args.rounds), table_hot5(g, args.rounds)):
         lines += part + [""]
     text = "\n".join(lines)
     if args.out:

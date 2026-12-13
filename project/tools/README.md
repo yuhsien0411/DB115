@@ -1,11 +1,13 @@
 # tools
 
-- `er_diagram.py`：產生 ER 圖 SVG。最初複製自已刪除的 `claude_project/tools`，金額型別為 numeric(10,2)（D36 撤銷 D16 的 int）；2026-11-06 補上網站用的 `order_requests`（D37）與 `cart_items`（D38），期末報告用這一版（提案定稿裡的 ER 圖沒有這兩張表）。
+- `er_diagram.py`：產生 ER 圖 SVG。最初複製自已刪除的 `claude_project/tools`，金額型別為 numeric(10,2)（D36 撤銷 D16 的 int）；2026-11-06 補上網站用的 `order_requests`（D37）與 `cart_items`（D38），期末報告用這一版（提案定稿裡的 ER 圖沒有這兩張表）。2026-11-14 改為完整版（D43）：另畫出 CHECK、DEFAULT、主鍵以外的索引，以及 Redis 的 key 與回寫路徑；輸出放在 `project/er_diagram.svg`、`er_diagram.png`。
 
   ```bash
   python3 tools/er_diagram.py er_diagram.svg
   rsvg-convert -z 2 er_diagram.svg -o er_diagram.png
   ```
+
+  本機沒有 `rsvg-convert` 時，可以 `pip install resvg-py`，再用 `resvg_py.svg_to_bytes(svg_string=..., zoom=2, font_dirs=["/usr/share/fonts/opentype/noto"], sans_serif_family="Noto Sans CJK TC")` 轉成 PNG。
 
   `view_flush_log` 已改為實作的快照版（`run_id`、`snapshot`，D2、D34）。
 
@@ -15,12 +17,21 @@
   python3 tools/build_proposal.py   # 輸出 題01_專題提案.docx、題01-C_專題提案.pdf
   ```
 
-- `summarize.py`：從一個批次（`results/<YYYYMMDD>/`，D39）的 `runs.csv`、`failures.csv` 產生報告用的四張表（D23）；不給 `--dir` 時用最新一批。設計見 [../docs/design/summarize.md](../docs/design/summarize.md)。
+- `summarize.py`：從一個批次（`results/<YYYYMMDD>/`，D39）的 `runs.csv`、`failures.csv` 產生報告用的表格（D23）；D46 起另有對照實驗設計書用的表 S（穩定性）、A（實驗 A 預期對照）、X（工具交叉檢查）、B、C，表 1 加平均延遲與 Redis CPU，表 4 加 `loss_ratio` 與回寫耗時；不給 `--dir` 時用最新一批。設計見 [../docs/design/summarize.md](../docs/design/summarize.md)。
 
   ```bash
   python3 tools/summarize.py --dir results/20261024 --out results/20261024/summary.md
   python3 tools/summarize.py --runs results/_smoke/runs.csv --failures results/_smoke/failures.csv   # 煙霧測試
   ```
+
+- `make_nprod.sh`：建立實驗 B 用的 `q01_nprod`（`createdb -T q01`，products 補到 10,000 列，新商品 view_count＝0，最後 VACUUM ANALYZE）。已存在就拒絕，`--recreate` 先刪 `q01_nprod` 再建。需要 `q01` 上沒有其他連線（D46）。
+
+  ```bash
+  bash tools/make_nprod.sh
+  psql -d q01_nprod -c "SELECT count(*) FROM products"   # 10000
+  ```
+
+- `csv_append.py`：`run_cell.py`、`crash_test.py` 共用的 CSV 寫入；既有檔案的表頭是舊版時照舊表頭寫並警告（D46）。
 
 - `preflight.py`：開始壓測前確認 PG、Redis 沒有額外連線、沒有殘留行程，名額夠用（D26）。`run_matrix.sh` 開頭會自動執行。設計見 [../docs/design/preflight.md](../docs/design/preflight.md)。
 
