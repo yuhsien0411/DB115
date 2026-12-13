@@ -18,4 +18,4 @@ review/
 ~$*
 
 project/.layout_qa/
-project/docs/
+project/docs/tasks/*.log
