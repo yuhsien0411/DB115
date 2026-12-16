@@ -72,6 +72,29 @@ def redis_stats():
             "cpu_s": float(c["used_cpu_user"]) + float(c["used_cpu_sys"])}
 
 
+def pg_checkpoints(db):
+    """PG 整個叢集累計開始過的 checkpoint 次數（按時間觸發、因 WAL 寫滿觸發）。
+
+    D48：正式期前後各讀一次，相減得正式期內的 checkpoint 次數，跟 BGSAVE 一樣只記錄、不改設定。
+    checkpointer 在寫入期間就會回報計數，所以計到的是「正式期內開始的」checkpoint。讀不到回 None。
+    """
+    for sql in ("SELECT checkpoints_timed, checkpoints_req FROM pg_stat_bgwriter",       # PG 16 以前
+                "SELECT num_timed, num_requested FROM pg_stat_checkpointer"):            # PG 17 以後
+        try:
+            timed, req = psql(db, sql).split("|")
+            return {"timed": int(timed), "req": int(req)}
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+    return None
+
+
+def ckpt_delta(c0, c1):
+    """正式期前後兩次讀數相減；任一次讀不到回 None。"""
+    if not (c0 and c1):
+        return None
+    return {"timed": c1["timed"] - c0["timed"], "req": c1["req"] - c0["req"]}
+
+
 CHILDREN = []  # 所有啟動過的子行程；finally 時以行程群組為單位清掉
 
 
@@ -170,6 +193,7 @@ def run_pgbench(args, out, notes):
         if rc != 0:
             raise RuntimeError(f"pgbench 暖機失敗（exit={rc}）")
     before = per_product(args.db)
+    c0 = pg_checkpoints(args.db)
     sampler = start_sampler(args.db, out, args.sample_every) if args.sampler_on else None
     with open(os.path.join(out, "pgbench_stdout.txt"), "w") as so, \
          open(os.path.join(out, "pgbench_stderr.txt"), "w") as se:
@@ -178,6 +202,7 @@ def run_pgbench(args, out, notes):
                                      f"--random-seed={args.seed + 1}"] + base[1:],
                          progress_label=f"PG 正式測試（{args.duration:g} 秒）",
                          stdout=so, stderr=se)
+    c1 = pg_checkpoints(args.db)
     waits = stop_sampler(sampler, out) if sampler else {}
     after = per_product(args.db)
     text = open(os.path.join(out, "pgbench_stdout.txt")).read()
@@ -205,6 +230,7 @@ def run_pgbench(args, out, notes):
             "sample_every": waits["every_s"], "sample_actual": waits.get("actual_every_s"),
             "samples": waits["samples"]} if waits else {}),
         "reconciled": total == ok_ops,
+        "ckpt": ckpt_delta(c0, c1),
     }
 
 
@@ -233,14 +259,17 @@ def run_loader(args, out, notes, watch=None):
             time.sleep(min(0.2, max(0.0, t - time.time())))
         return True
 
-    sampler = waits = r0 = r1 = None
+    sampler = waits = r0 = r1 = c0 = c1 = None
     if wait_until(t_measure):
+        c0 = pg_checkpoints(args.db)  # D48：兩種方案都記，Redis 方案的 PG 只有回寫的少量寫入
         if args.backend == "pg" and args.sampler_on:
             sampler = start_sampler(args.db, out, args.sample_every)
         if args.backend == "redis":
             r0 = redis_stats()
-        if wait_until(t_end) and args.backend == "redis":
-            r1 = redis_stats()
+        if wait_until(t_end):
+            c1 = pg_checkpoints(args.db)
+            if args.backend == "redis":
+                r1 = redis_stats()
         if sampler:
             waits = stop_sampler(sampler, out)
     while loader.poll() is None:
@@ -260,6 +289,7 @@ def run_loader(args, out, notes, watch=None):
                                "p95_ms", "mean_ms", "latency_samples", "hot_share_actual")}
     r["total_ops"] = s["successful_ops_total"]
     r["void"] = not s.get("valid", True)
+    r["ckpt"] = ckpt_delta(c0, c1)
     if waits:
         r["pg_connections_actual"] = waits["max_client_connections_seen"]
         r["lock_share"] = waits["share_active_backends_on_lock"]
@@ -404,6 +434,11 @@ def write_row(args, out, notes, r, flush_ms, backlog):
         notes.append(f"bgsave_in_measure={r['bgsave_in_measure']}"
                      + ("; bgsave_in_progress_at_end=1" if r.get("bgsave_in_progress_at_end") else ""))
         notes.append(f"redis_cpu_util={r['redis_cpu_util']}")
+    if "ckpt" in r:
+        # D48：正式期內開始的 PG checkpoint 次數（req＝WAL 寫滿觸發，timed＝按 checkpoint_timeout 觸發）
+        ck = r["ckpt"]
+        notes.append(f"checkpoints_in_measure={ck['timed'] + ck['req']}; checkpoints_req_in_measure={ck['req']}"
+                     if ck else "checkpoints_in_measure=?")
     notes.append(f"tool={'pgbench' if tag == 'pg' else 'loader'}")
 
     row = {

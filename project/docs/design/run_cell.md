@@ -20,6 +20,7 @@
 - **清 key**：開跑前用 `SCAN MATCH q01:*`＋`UNLINK` 刪掉前幾輪留下的計數與 meta key，只刪 `q01:` 前綴，不 FLUSHDB。網站每次啟動用新的 `web_<uuid>` run_id，且 preflight 已確認網站停止，所以不會刪到使用中的 key。刪除數寫 `redis_cleared_keys=N`。
 - **BGSAVE**：課程 Redis 的 `save 60 10000` 可能在正式期內觸發。正式期開始與結束各讀一次 `rdb_saves`、`rdb_bgsave_in_progress`，`bgsave_in_measure`＝增加數＋結束時仍在進行的 1 次，也就是「和正式期有重疊的 BGSAVE 次數」。
 - **redis-server CPU**：`used_cpu_user＋used_cpu_sys` 的增量 ÷ 兩次讀取間隔，寫 `redis_cpu_util`。遠低於 1.0 表示 Redis 沒吃滿，吞吐卡在負載器；接近 1.0 表示卡在 Redis 單執行緒。
+- **PG checkpoint（D48）**：兩種方案、兩種工具都記。正式期開始與結束各讀一次 `pg_stat_bgwriter` 的 `checkpoints_timed`、`checkpoints_req`（PG 17 起改讀 `pg_stat_checkpointer`），相減寫 `checkpoints_in_measure=N; checkpoints_req_in_measure=M`；讀不到寫 `checkpoints_in_measure=?`。checkpoint 是整個叢集共用的，數的是正式期內開始的次數（checkpointer 在寫入期間就回報計數）。PG 16 的 `checkpoints_timed` 連「時間到了但資料庫閒置而跳過」的也算，壓測期間一定有 WAL，不會跳過，所以正式期內的增量就是實際做的次數；跨長時間看累計值時要記得這點。手動 `CHECKPOINT` 算在 req。只記錄，不改 `max_wal_size` 等設定（與 BGSAVE 相同理由）。pgbench 在正式期 pgbench 啟動前、結束後讀；loader 對準正式期的開始與結束。
 - 兩次讀取都靠等待迴圈對準正式期的開始與結束（與 PG 取樣器同一套），等待期間仍每 0.2 秒檢查 worker 是否提早結束。
 
 ## 結束碼與作廢
@@ -59,7 +60,7 @@ PG 的 `max_connections`=500 是全伺服器共用的。一輪 PG 實驗在正�
 - `worker_flush_ms`：每次回寫耗時的中位數。
 - `worker_backlog`：相鄰快照之間計數增量的最大值，第一段從 init 的期初總數算起。它近似遺失視窗的大小，但不包含 MGET 到 PG commit 之間（約數十 ms）新增的計數，所以略為低估（T3 #10，接受為已知限制）。
 - `mean_ms`：正式期成功請求的平均延遲（D46）。PG 由 pgbench 逐筆 log 計算，與 stdout 的 `latency average`（由吞吐推算）略有差距。
-- `notes`：會寫入 `lock_share=<share_active_backends_on_lock>`、`sample_every=0.1s (actual …s); samples=N`（僅 PG，D41）、`redis_cleared_keys`／`bgsave_in_measure`／`redis_cpu_util`（僅 Redis，D46）、`nprod=N; db=…`（僅實驗 B）以及 `tool=pgbench|loader`。
+- `notes`：會寫入 `lock_share=<share_active_backends_on_lock>`、`sample_every=0.1s (actual …s); samples=N`（僅 PG，D41）、`redis_cleared_keys`／`bgsave_in_measure`／`redis_cpu_util`（僅 Redis，D46）、`checkpoints_in_measure`／`checkpoints_req_in_measure`（全部，D48）、`nprod=N; db=…`（僅實驗 B）以及 `tool=pgbench|loader`。
 
 ## 注意
 - 每格開始前不會重設計數，靠期初、期末差來對帳，所以不同格可以連續跑。

@@ -6,7 +6,7 @@
   表 3  鎖等待取樣：Lock:transactionid 等事件出現在多少比例的取樣中（取樣，不是時間）
   表 4  Redis 遺失視窗：強制中斷後少算的上下界，與提案判準 3 的門檻比較（D41 前為「吞吐 × T」）
   表 5  三條成功判準逐輪判定（提案第四節：200 併發，3 次都成立才算通過）
-  表 S  穩定性：每格三輪吞吐 max ÷ min，> 1.10 要整格重跑（設計書第三節第 5 點）
+  表 S  穩定性：每格三輪吞吐 max ÷ min，> 1.10 要整格重跑（設計書第三節第 5 點）；並列各輪 PG checkpoint 次數（D48）
   表 A  設計書實驗 A 的預期逐條對照（成立／不成立）
   表 X  工具交叉檢查：同場景、同輪 pgbench 與 loader 打 PG 的差距；Redis ÷ PG 兩種算法
   表 B  實驗 B：q01_nprod 均勻打前 N 件的鎖等待比例與吞吐
@@ -314,8 +314,9 @@ def table_crash(path):
             "標「吞吐×T（舊）」的列是 D41 之前的跑法，用全程平均吞吐估計，不是提案的門檻。"]
     if unusable:
         out += ["", f"下列故障實驗不計入彙整：{', '.join(unusable)}"]
-    out += ["", "設計書實驗 D 的預期：每個 T 的「少算÷R·0.8T」在 0.9–1.05，每次回寫 < 100 ms。", "",
-            "| T 秒 | 有效次數 | 負載滿 30 秒 | 少算下界中位數 | 少算上界中位數 | 少算÷R·0.8T 中位數 | 0.9–1.05 | 回寫 ms 最大 | < 100 ms | 判定 |",
+    out += ["", "設計書實驗 D 的預期：四個 T 的「少算÷R·0.8T」都在 0.9–1.05，每次回寫 < 100 ms。"
+            "「0.9–1.05」欄逐次判定，每一次都落在範圍內才算成立，所以同時列出中位數與範圍。", "",
+            "| T 秒 | 有效次數 | 負載滿 30 秒 | 少算下界中位數 | 少算上界中位數 | 少算÷R·0.8T 中位數（範圍） | 每次都在 0.9–1.05 | 回寫 ms 最大 | < 100 ms | 判定 |",
             "|---:|---:|---:|---:|---:|---:|---|---:|---|---|"]
     for t, xs in sorted(by_t.items(), key=lambda kv: float(kv[0])):
         verdicts = ", ".join(f"{v}×{sum(1 for e in xs if e['verdict'] == v)}" for v in sorted({e["verdict"] for e in xs}))
@@ -326,7 +327,9 @@ def table_crash(path):
         lr_ok = all(0.9 <= v <= 1.05 for v in lrs) if lrs else None
         f_ok = max(fmaxes) < 100 if fmaxes else None
         out.append(f"| {t} | {len(xs)} | {sum(e['warm'] for e in xs)}／{len(xs)} | {fmt(med(e['lo'] for e in xs), 0)} | "
-                   f"{fmt(med(e['hi'] for e in xs), 0)} | {fmt(med(lrs), 3)} | {mark(lr_ok)} | "
+                   f"{fmt(med(e['hi'] for e in xs), 0)} | {fmt(med(lrs), 3)}"
+                   f"{f'（{min(lrs):.3f}–{max(lrs):.3f}）' if len(lrs) > 1 else ''}"
+                   f"{f'，{sum(1 for v in lrs if not 0.9 <= v <= 1.05)} 次超出' if lr_ok is False else ''} | {mark(lr_ok)} | "
                    f"{fmt(max(fmaxes) if fmaxes else None, 1)} | {mark(f_ok)} | {verdicts} |")
     return out
 
@@ -414,9 +417,18 @@ def table_criteria(runs_path, crash_path, duration, interval, conc=200, need=3):
 def table_stability(g):
     """設計書第三節第 5 點：同一格 3 輪吞吐 max ÷ min ≤ 1.10 才拿來下結論。"""
     out = ["## 表 S　穩定性：每格三輪吞吐 max ÷ min", "",
-           f"超過 {STABLE_MAX:.2f} 的格子要整格重跑一次（手動），兩次都寫進報告。只有 1 輪的格子無法判斷。", "",
-           "| 方案 | 流量 | 併發 | 輪數 | 各輪 ops/s | max ÷ min | 判定 |", "|---|---|---:|---:|---|---:|---|"]
+           f"超過 {STABLE_MAX:.2f} 的格子要整格重跑一次（手動），兩次都寫進報告。只有 1 輪的格子無法判斷。"
+           "各輪 checkpoint＝正式期內開始的 PG checkpoint 次數，括號內是因 WAL 寫滿觸發的次數（D48；"
+           "「—」＝D48 之前的程式沒有記錄）。checkpoint 是整台 PG 共用的，Redis 方案也一併列出。", "",
+           "| 方案 | 流量 | 併發 | 輪數 | 各輪 ops/s | 各輪 checkpoint | max ÷ min | 判定 |",
+           "|---|---|---:|---:|---|---|---:|---|"]
     flagged = []
+
+    def ckpt(r):
+        n, req = note_val(r["notes"], "checkpoints_in_measure"), note_val(r["notes"], "checkpoints_req_in_measure")
+        if n is None:
+            return "?" if "checkpoints_in_measure=?" in (r["notes"] or "") else "—"
+        return f"{n:g}" + (f"（{req:g}）" if req is not None else "")
     for (b, s, c), rows in sorted(g.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
         rows = sorted(rows, key=lambda r: int(r["round"]))
         sp = cell(rows)["spread"]
@@ -424,7 +436,8 @@ def table_stability(g):
         if bad:
             flagged.append(f"{b}/{s}/c{c}（{sp:.3f}）")
         each = "、".join(f"r{r['round']} {fmt(num(r['success_ops_per_s']))}" for r in rows)
-        out.append(f"| {b} | {s} | {c} | {len(rows)} | {each} | {fmt(sp, 3)} | "
+        cks = "、".join(f"r{r['round']} {ckpt(r)}" for r in rows)
+        out.append(f"| {b} | {s} | {c} | {len(rows)} | {each} | {cks} | {fmt(sp, 3)} | "
                    f"{'—' if sp is None else '**要重跑**' if bad else '穩定'} |")
     return out, flagged
 

@@ -70,6 +70,7 @@ python3 run_cell.py --backend pg|redis [--tool pgbench|loader] --scenario hot80|
 ```
 - `--scenario uniformN --nprod N`：實驗 B，只限 `--backend pg --tool pgbench`；`--db` 預設改為 `q01_nprod`，開跑前確認 products 有完整的 1–N。pgbench 以 `-D nprod=N` 執行 `pg/pg_uniformN.sql`；`hot_share_actual` 留空，notes 加 `nprod=N; db=…`。
 - Redis 模式的 notes 另有：`redis_cleared_keys=N`（開跑前刪掉的 `q01:` 舊 key）、`bgsave_in_measure=N`（正式期內有重疊的 BGSAVE 次數＝期間 `rdb_saves` 增加數＋結束時仍在進行的 1 次；結束時仍在進行另寫 `bgsave_in_progress_at_end=1`）、`redis_cpu_util=0.xx`（redis-server 在正式期的 `used_cpu_user＋used_cpu_sys` 增量 ÷ 經過秒數，1.0＝一核）。負載提早結束時這兩個值寫 `?`（D46）。
+- 所有模式的 notes 另有：`checkpoints_in_measure=N`（正式期內開始的 PG checkpoint 次數，`pg_stat_bgwriter` 的 timed＋req 增量）、`checkpoints_req_in_measure=M`（其中因 WAL 寫滿觸發的次數）；讀不到時寫 `checkpoints_in_measure=?`（D48）。
 - runs.csv 的 `mean_ms`：PG 由 `p95_pgbench.py`、負載器由 `loader_summary.json` 帶入。
 - `--sample-every`：鎖等待取樣間隔，預設 0.1 秒（提案判準 2 規定每 100 ms，D41）。notes 會寫 `sample_every=0.1s (actual …s); samples=N`。
 - PG 模式開跑前會檢查連線名額（需要：併發數＋取樣器 1 條，上限 `max_connections`=500）。名額不足時預設列出占用者並以結束碼 1 中止，不建立結果目錄；加 `--close-others` 會先斷開其他 client 連線。

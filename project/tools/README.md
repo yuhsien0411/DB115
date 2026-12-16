@@ -24,6 +24,7 @@
   python3 tools/summarize.py --runs results/_smoke/runs.csv --failures results/_smoke/failures.csv   # 煙霧測試
   ```
 
+- `scheduled_rerun.sh`：定時無人值守重跑 W15 批次（D49）。下指令當下先做開跑前確認，通過才排程，然後脫離終端機，在容器內等到指定的台灣時間（預設下一個 03:00；`--at "YYYY-MM-DD HH:MM"`、`--now`），依序跑暖機煙霧測試 → 主矩陣 → 交叉檢查 → 實驗 C → 實驗 B → 摘要，預設寫到 `results/20261214_rerun`（`--out` 可改，資料夾已有 runs.csv 就拒絕）。任一步開跑前確認沒過或有指令結束碼不為 0 就停下。紀錄在 `<批次>/scheduled_run.log`，`--cancel` 取消（先顯示排程內容與最新進度，輸入 yes 才取消，D50）。`--steps "C B"` 只跑指定步驟（main／cross／C／B，暖機一律先跑），不含 main、cross 時可寫進已有 runs.csv 的批次（補跑）。容器必須活著：VS Code 視窗不能關，Windows 不能登出、關機或睡眠（鎖定可以）。
 - `make_nprod.sh`：建立實驗 B 用的 `q01_nprod`（`createdb -T q01`，products 補到 10,000 列，新商品 view_count＝0，最後 VACUUM ANALYZE）。已存在就拒絕，`--recreate` 先刪 `q01_nprod` 再建。需要 `q01` 上沒有其他連線（D46）。
 
   ```bash
