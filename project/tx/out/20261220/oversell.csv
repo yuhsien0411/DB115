@@ -1,0 +1,21 @@
+round,variant,function,isolation,buyers,stock_initial,started_at,ok,sold_out,gave_up,errors,ser_fail,deadlock,retried_buyers,db_orders,db_qty_sold,db_stock_final,oversold,correct,elapsed_ms,lat_p50_ms,lat_p95_ms,lat_max_ms,error_messages
+1,nolock,place_order_nolock,read committed,500,100,2026-12-20T06:25:16.357+00:00,500,0,0,0,0,0,0,500,500,-400,400,0,5172.4,3754.5,5065.2,5170.8,
+1,for_update,place_order,read committed,500,100,2026-12-20T06:25:22.077+00:00,100,400,0,0,0,0,0,100,100,0,0,1,1242.8,650.3,1168.5,1226.3,
+1,atomic,place_order_atomic,read committed,500,100,2026-12-20T06:25:23.853+00:00,100,400,0,0,0,0,0,100,100,0,0,1,398.2,356.0,385.9,396.8,
+1,serializable,place_order_nolock,serializable,500,100,2026-12-20T06:25:24.796+00:00,100,352,0,48,11616,0,498,100,100,0,0,1,10800.0,10610.7,10776.5,10795.0,53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×48
+2,for_update,place_order,read committed,500,100,2026-12-20T06:25:36.135+00:00,100,400,0,0,0,0,0,100,100,0,0,1,1623.1,666.9,1553.5,1609.5,
+2,atomic,place_order_atomic,read committed,500,100,2026-12-20T06:25:38.291+00:00,100,400,0,0,0,0,0,100,100,0,0,1,357.6,325.5,348.3,356.3,
+2,serializable,place_order_nolock,serializable,500,100,2026-12-20T06:25:39.190+00:00,100,361,0,39,10367,0,497,100,100,0,0,1,8796.1,8641.7,8770.5,8793.8,53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×39
+2,nolock,place_order_nolock,read committed,500,100,2026-12-20T06:25:48.522+00:00,500,0,0,0,0,0,0,500,500,-400,400,0,4383.7,3579.3,4343.6,4376.2,
+3,atomic,place_order_atomic,read committed,500,100,2026-12-20T06:25:53.447+00:00,100,400,0,0,0,0,0,100,100,0,0,1,191.8,149.0,182.7,189.5,
+3,serializable,place_order_nolock,serializable,500,100,2026-12-20T06:25:54.168+00:00,100,400,0,0,14173,0,499,100,100,0,0,1,7025.1,6847.8,7004.2,7021.5,
+3,nolock,place_order_nolock,read committed,500,100,2026-12-20T06:26:01.733+00:00,500,0,0,0,0,0,0,500,500,-400,400,0,4026.2,2906.6,3984.2,4023.2,
+3,for_update,place_order,read committed,500,100,2026-12-20T06:26:06.325+00:00,100,400,0,0,0,0,0,100,100,0,0,1,512.8,301.0,482.2,510.5,
+4,serializable,place_order_nolock,serializable,500,100,2026-12-20T06:26:07.378+00:00,100,337,0,63,10505,0,498,100,100,0,0,1,9609.2,9421.9,9581.4,9607.5,53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×63
+4,nolock,place_order_nolock,read committed,500,100,2026-12-20T06:26:17.520+00:00,500,0,0,0,0,0,0,500,500,-400,400,0,4407.5,3490.1,4366.8,4404.9,
+4,for_update,place_order,read committed,500,100,2026-12-20T06:26:22.476+00:00,100,400,0,0,0,0,0,100,100,0,0,1,481.6,273.2,447.7,471.1,
+4,atomic,place_order_atomic,read committed,500,100,2026-12-20T06:26:23.487+00:00,100,400,0,0,0,0,0,100,100,0,0,1,221.8,189.2,213.0,220.3,
+5,nolock,place_order_nolock,read committed,500,100,2026-12-20T06:26:24.242+00:00,500,0,0,0,0,0,0,500,500,-400,400,0,4106.2,3140.8,4059.6,4093.5,
+5,for_update,place_order,read committed,500,100,2026-12-20T06:26:28.892+00:00,100,400,0,0,0,0,0,100,100,0,0,1,517.8,301.8,482.4,514.1,
+5,atomic,place_order_atomic,read committed,500,100,2026-12-20T06:26:29.937+00:00,100,400,0,0,0,0,0,100,100,0,0,1,221.8,188.4,213.1,219.0,
+5,serializable,place_order_nolock,serializable,500,100,2026-12-20T06:26:30.695+00:00,100,335,0,65,11271,0,499,100,100,0,0,1,10355.9,10183.3,10331.4,10353.5,53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×65

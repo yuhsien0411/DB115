@@ -1,0 +1,79 @@
+代價量測原始輸出（tx/cost.py --tool pgbench，commit c9b604d（tx/ 有未提交修改））
+{"checkpoint_timeout": "300", "default_transaction_isolation": "read committed", "max_connections": "500", "max_pred_locks_per_transaction": "64", "max_wal_size": "1024", "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)", "shared_buffers": "16384", "synchronous_commit": "on"}；CPU 12 核
+
+===== r1_hot80_c50_nolock（pgbench）開始 2026-12-20T06:00:35+00:00
+$ pgbench -n -c 50 -j 8 -T 5 --max-tries 10 --failures-detailed -f tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_nolock.sql -l --log-prefix tx/out/_smoke_20261220/pgbench/cost/r1_hot80_c50_nolock/pgbench_log q01_tx
+transaction type: tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_nolock.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 5 s
+number of transactions actually processed: 2031
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 125.325 ms
+tps = 398.962579 (without initial connection time)
+[取樣] 鎖等待占比 0.5523；前三名等待：Lock:transactionid 55%；LWLock:MultiXactMemberSLRU 22%；LWLock:BufferContent 10%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998958
+
+===== r1_hot80_c50_for_update（pgbench）開始 2026-12-20T06:00:41+00:00
+$ pgbench -n -c 50 -j 8 -T 5 --max-tries 10 --failures-detailed -f tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_for_update.sql -l --log-prefix tx/out/_smoke_20261220/pgbench/cost/r1_hot80_c50_for_update/pgbench_log q01_tx
+transaction type: tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_for_update.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 5 s
+number of transactions actually processed: 8454
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 29.809 ms
+tps = 1677.323378 (without initial connection time)
+[取樣] 鎖等待占比 0.933；前三名等待：Lock:tuple 84%；Lock:transactionid 9%；LWLock:LockManager 2%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99995696
+
+===== r1_hot80_c50_atomic（pgbench）開始 2026-12-20T06:00:47+00:00
+$ pgbench -n -c 50 -j 8 -T 5 --max-tries 10 --failures-detailed -f tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_atomic.sql -l --log-prefix tx/out/_smoke_20261220/pgbench/cost/r1_hot80_c50_atomic/pgbench_log q01_tx
+transaction type: tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_atomic.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 5 s
+number of transactions actually processed: 7731
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 32.647 ms
+tps = 1531.546773 (without initial connection time)
+[取樣] 鎖等待占比 0.6735；前三名等待：Lock:transactionid 64%；LWLock:LockManager 27%；Lock:tuple 4%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99996087
+
+===== r1_hot80_c50_serializable（pgbench）開始 2026-12-20T06:00:53+00:00
+$ PGOPTIONS='-c default_transaction_isolation=serializable' pgbench -n -c 50 -j 8 -T 5 --max-tries 10 --failures-detailed -f tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_serializable.sql -l --log-prefix tx/out/_smoke_20261220/pgbench/cost/r1_hot80_c50_serializable/pgbench_log q01_tx
+transaction type: tx/out/_smoke_20261220/pgbench/cost/scripts/hot80_serializable.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 5 s
+number of transactions actually processed: 4550
+number of failed transactions: 3725 (45.015%)
+number of serialization failures: 3725 (45.015%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 7083 (85.595%)
+total number of retries: 46656
+latency average = 30.205 ms (including failures)
+tps = 910.205706 (without initial connection time)
+[pgbench 中止] pgbench: error: client N script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member ×5
+[取樣] 鎖等待占比 0.0079；前三名等待：LWLock:BufferContent 66%；LWLock:SerializableFinishedList 11%；LWLock:SerializableXactHash 2%；pg_stat_database 回滾 +50627、死結 +0；checkpoint +0；最低庫存 99998372

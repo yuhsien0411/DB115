@@ -1,0 +1,17 @@
+pgbench (16.15 (Ubuntu 16.15-0ubuntu0.24.04.1))
+transaction type: tx/out/20261220/pgbench/cost/scripts/uniform_serializable.sql
+scaling factor: 1
+query mode: simple
+number of clients: 200
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 71068
+number of failed transactions: 136 (0.191%)
+number of serialization failures: 136 (0.191%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 30384 (42.672%)
+total number of retries: 62457
+latency average = 84.163 ms (including failures)
+initial connection time = 127.785 ms
+tps = 2371.788492 (without initial connection time)

@@ -1,0 +1,154 @@
+代價量測原始輸出（tx/cost.py --tool python，commit c9b604d（tx/ 有未提交修改））
+{"checkpoint_timeout": "300", "default_transaction_isolation": "read committed", "max_connections": "500", "max_pred_locks_per_transaction": "64", "max_wal_size": "1024", "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)", "shared_buffers": "16384", "synchronous_commit": "on"}；CPU 12 核
+
+===== r1_hot80_c50_nolock（python）開始 2026-12-20T06:29:23+00:00
+place_order_nolock（read committed）hot80 c50 30 s：成功 6699，tps 223.3；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 220.184 ms、p95 959.72 ms；量測端 CPU 0.02
+[取樣] 鎖等待占比 0.5072；前三名等待：Lock:transactionid 51%；LWLock:MultiXactMemberSLRU 28%；LWLock:BufferContent 10%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99996663
+
+===== r1_hot80_c50_for_update（python）開始 2026-12-20T06:29:55+00:00
+place_order（read committed）hot80 c50 30 s：成功 51837，tps 1727.9；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 28.814 ms、p95 168.77 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.9097；前三名等待：Lock:tuple 76%；Lock:transactionid 15%；LWLock:LockManager 3%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99975084
+
+===== r1_hot80_c50_atomic（python）開始 2026-12-20T06:30:29+00:00
+place_order_atomic（read committed）hot80 c50 30 s：成功 47196，tps 1573.2；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 31.666 ms、p95 177.04 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.6054；前三名等待：Lock:transactionid 57%；LWLock:LockManager 34%；Lock:tuple 3%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99977277
+
+===== r1_hot80_c50_serializable（python）開始 2026-12-20T06:31:02+00:00
+place_order_nolock（serializable）hot80 c50 30 s：成功 22316，tps 743.9；失敗 17847（序列化 17832、死結 0、其他 15）；重試過的交易 34713、總重試 227408（40001 共 245628 次、40P01 共 0 次）；平均 22.733 ms、p95 56.04 ms；量測端 CPU 0.46
+其他錯誤：XX000 new multixact has more than one updating member ×15
+[取樣] 鎖等待占比 0.008；前三名等待：LWLock:BufferContent 54%；LWLock:SerializableFinishedList 16%；LWLock:SerializableXactHash 3%；pg_stat_database 回滾 +245643、死結 +0；checkpoint +0；最低庫存 99991792
+
+===== r1_hot80_c200_nolock（python）開始 2026-12-20T06:31:35+00:00
+place_order_nolock（read committed）hot80 c200 30 s：成功 3124，tps 104.1；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 1292.139 ms、p95 8483.35 ms；量測端 CPU 0.01
+[取樣] 鎖等待占比 0.5727；前三名等待：Lock:transactionid 57%；LWLock:BufferContent 30%；LWLock:MultiXactMemberSLRU 5%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998376
+
+===== r1_hot80_c200_for_update（python）開始 2026-12-20T06:32:11+00:00
+place_order（read committed）hot80 c200 30 s：成功 40379，tps 1346.0；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 145.444 ms、p95 871.84 ms；量測端 CPU 0.06
+[取樣] 鎖等待占比 0.9059；前三名等待：Lock:tuple 85%；LWLock:LockManager 7%；Lock:transactionid 6%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99980367
+
+===== r1_hot80_c200_atomic（python）開始 2026-12-20T06:32:45+00:00
+place_order_atomic（read committed）hot80 c200 30 s：成功 30647，tps 1021.6；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 191.35 ms、p95 1118.85 ms；量測端 CPU 0.05
+[取樣] 鎖等待占比 0.5373；前三名等待：Lock:transactionid 52%；LWLock:LockManager 44%；Lock:tuple 2%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99984941
+
+===== r1_hot80_c200_serializable（python）開始 2026-12-20T06:33:20+00:00
+place_order_nolock（serializable）hot80 c200 30 s：成功 3603，tps 120.1；失敗 6627（序列化 6622、死結 0、其他 5）；重試過的交易 9001、總重試 69739（40001 共 78265 次、40P01 共 0 次）；平均 161.659 ms、p95 482.97 ms；量測端 CPU 0.16
+其他錯誤：XX000 new multixact has more than one updating member ×5
+[取樣] 鎖等待占比 0.0013；前三名等待：LWLock:BufferContent 78%；LWLock:MultiXactMemberSLRU 11%；LWLock:SerializableFinishedList 4%；pg_stat_database 回滾 +78270、死結 +0；checkpoint +0；最低庫存 99998761
+
+===== r1_uniform_c200_nolock（python）開始 2026-12-20T06:33:55+00:00
+place_order_nolock（read committed）uniform c200 30 s：成功 147162，tps 4905.4；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 40.662 ms、p95 128.35 ms；量測端 CPU 0.21
+[取樣] 鎖等待占比 0.0292；前三名等待：LWLock:MultiXactOffsetSLRU 31%；LWLock:BufferContent 28%；LWLock:MultiXactOffsetBuffer 13%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99999475
+
+===== r1_uniform_c200_for_update（python）開始 2026-12-20T06:34:32+00:00
+place_order（read committed）uniform c200 30 s：成功 310203，tps 10340.1；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 19.301 ms、p95 49.48 ms；量測端 CPU 0.35
+[取樣] 鎖等待占比 0.3803；前三名等待：LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 15%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998947
+
+===== r1_uniform_c200_atomic（python）開始 2026-12-20T06:35:11+00:00
+place_order_atomic（read committed）uniform c200 30 s：成功 350285，tps 11676.2；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 17.099 ms、p95 41.3 ms；量測端 CPU 0.4
+[取樣] 鎖等待占比 0.3535；前三名等待：LWLock:WALWrite 36%；Lock:transactionid 30%；LWLock:BufferContent 14%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998818
+
+===== r1_uniform_c200_serializable（python）開始 2026-12-20T06:35:51+00:00
+place_order_nolock（serializable）uniform c200 30 s：成功 48610，tps 1620.3；失敗 6309（序列化 124、死結 0、其他 6185）；重試過的交易 20852、總重試 43644（40001 共 44087 次、40P01 共 0 次）；平均 115.039 ms、p95 329.74 ms；量測端 CPU 0.18
+其他錯誤：53200 not enough elements in RWConflictPool to record a read/write conflict ×6185
+[取樣] 鎖等待占比 0.0007；前三名等待：LWLock:BufferContent 75%；LWLock:SerializableFinishedList 18%；LWLock:PredicateLockManager 2%；pg_stat_database 回滾 +50291、死結 +0；checkpoint +0；最低庫存 99999802
+
+===== r2_hot80_c50_for_update（python）開始 2026-12-20T06:36:26+00:00
+place_order（read committed）hot80 c50 30 s：成功 51349，tps 1711.6；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 29.096 ms、p95 172.27 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.9029；前三名等待：Lock:tuple 78%；Lock:transactionid 12%；LWLock:LockManager 4%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99975048
+
+===== r2_hot80_c50_atomic（python）開始 2026-12-20T06:36:59+00:00
+place_order_atomic（read committed）hot80 c50 30 s：成功 46817，tps 1560.6；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 31.914 ms、p95 175.84 ms；量測端 CPU 0.06
+[取樣] 鎖等待占比 0.6254；前三名等待：Lock:transactionid 59%；LWLock:LockManager 32%；Lock:tuple 3%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99977294
+
+===== r2_hot80_c50_serializable（python）開始 2026-12-20T06:37:32+00:00
+place_order_nolock（serializable）hot80 c50 30 s：成功 18951，tps 631.7；失敗 16475（序列化 16461、死結 0、其他 14）；重試過的交易 30166、總重試 201111（40001 共 218011 次、40P01 共 0 次）；平均 21.444 ms、p95 57.09 ms；量測端 CPU 0.4
+其他錯誤：XX000 new multixact has more than one updating member ×14
+[取樣] 鎖等待占比 0.0042；前三名等待：LWLock:BufferContent 52%；LWLock:SerializableFinishedList 13%；LWLock:MultiXactMemberSLRU 8%；pg_stat_database 回滾 +218025、死結 +0；checkpoint +0；最低庫存 99992878
+
+===== r2_hot80_c50_nolock（python）開始 2026-12-20T06:38:05+00:00
+place_order_nolock（read committed）hot80 c50 30 s：成功 7107，tps 236.9；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 207.12 ms、p95 941.14 ms；量測端 CPU 0.01
+[取樣] 鎖等待占比 0.4738；前三名等待：Lock:transactionid 47%；LWLock:MultiXactMemberSLRU 28%；LWLock:BufferContent 13%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99996506
+
+===== r2_hot80_c200_for_update（python）開始 2026-12-20T06:38:38+00:00
+place_order（read committed）hot80 c200 30 s：成功 40375，tps 1345.8；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 145.681 ms、p95 879.21 ms；量測端 CPU 0.06
+[取樣] 鎖等待占比 0.9059；前三名等待：Lock:tuple 84%；LWLock:LockManager 7%；Lock:transactionid 6%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99980253
+
+===== r2_hot80_c200_atomic（python）開始 2026-12-20T06:39:13+00:00
+place_order_atomic（read committed）hot80 c200 30 s：成功 30069，tps 1002.3；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 194.568 ms、p95 1144.2 ms；量測端 CPU 0.05
+[取樣] 鎖等待占比 0.505；前三名等待：Lock:transactionid 48%；LWLock:LockManager 48%；Lock:tuple 2%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99985265
+
+===== r2_hot80_c200_serializable（python）開始 2026-12-20T06:39:47+00:00
+place_order_nolock（serializable）hot80 c200 30 s：成功 4034，tps 134.5；失敗 7134（序列化 7130、死結 0、其他 4）；重試過的交易 9766、總重試 75059（40001 共 84062 次、40P01 共 0 次）；平均 145.623 ms、p95 425.2 ms；量測端 CPU 0.17
+其他錯誤：XX000 new multixact has more than one updating member ×4
+[取樣] 鎖等待占比 0.0024；前三名等待：LWLock:BufferContent 76%；LWLock:MultiXactMemberSLRU 11%；LWLock:SerializableFinishedList 6%；pg_stat_database 回滾 +84066、死結 +0；checkpoint +0；最低庫存 99998525
+
+===== r2_hot80_c200_nolock（python）開始 2026-12-20T06:40:22+00:00
+place_order_nolock（read committed）hot80 c200 30 s：成功 3008，tps 100.3；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 1321.632 ms、p95 8608.01 ms；量測端 CPU 0.01
+[取樣] 鎖等待占比 0.583；前三名等待：Lock:transactionid 58%；LWLock:BufferContent 28%；LWLock:LockManager 6%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998386
+
+===== r2_uniform_c200_for_update（python）開始 2026-12-20T06:40:58+00:00
+place_order（read committed）uniform c200 30 s：成功 303472，tps 10115.7；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 19.73 ms、p95 50.46 ms；量測端 CPU 0.35
+[取樣] 鎖等待占比 0.3843；前三名等待：LWLock:WALWrite 35%；Lock:transactionid 31%；LWLock:BufferContent 14%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998952
+
+===== r2_uniform_c200_atomic（python）開始 2026-12-20T06:41:37+00:00
+place_order_atomic（read committed）uniform c200 30 s：成功 350818，tps 11693.9；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 17.073 ms、p95 40.59 ms；量測端 CPU 0.39
+[取樣] 鎖等待占比 0.3483；前三名等待：LWLock:WALWrite 37%；Lock:transactionid 30%；LWLock:BufferContent 13%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998782
+
+===== r2_uniform_c200_serializable（python）開始 2026-12-20T06:42:17+00:00
+place_order_nolock（serializable）uniform c200 30 s：成功 45394，tps 1513.1；失敗 10414（序列化 98、死結 0、其他 10316）；重試過的交易 19440、總重試 39783（40001 共 40030 次、40P01 共 0 次）；平均 119.505 ms、p95 344.23 ms；量測端 CPU 0.17
+其他錯誤：53200 not enough elements in RWConflictPool to record a read/write conflict ×10316
+[取樣] 鎖等待占比 0.001；前三名等待：LWLock:BufferContent 78%；LWLock:SerializableFinishedList 15%；LWLock:PredicateLockManager 2%；pg_stat_database 回滾 +50412、死結 +0；checkpoint +0；最低庫存 99999812
+
+===== r2_uniform_c200_nolock（python）開始 2026-12-20T06:42:52+00:00
+place_order_nolock（read committed）uniform c200 30 s：成功 147361，tps 4912.0；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 40.611 ms、p95 129.48 ms；量測端 CPU 0.21
+[取樣] 鎖等待占比 0.0326；前三名等待：LWLock:MultiXactOffsetSLRU 30%；LWLock:BufferContent 29%；LWLock:MultiXactOffsetBuffer 13%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99999470
+
+===== r3_hot80_c50_atomic（python）開始 2026-12-20T06:43:29+00:00
+place_order_atomic（read committed）hot80 c50 30 s：成功 46435，tps 1547.8；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 32.18 ms、p95 176.89 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.6614；前三名等待：Lock:transactionid 63%；LWLock:LockManager 29%；Lock:tuple 3%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99977406
+
+===== r3_hot80_c50_serializable（python）開始 2026-12-20T06:44:02+00:00
+place_order_nolock（serializable）hot80 c50 30 s：成功 21024，tps 700.8；失敗 17622（序列化 17601、死結 0、其他 21）；重試過的交易 33227、總重試 219623（40001 共 237655 次、40P01 共 0 次）；平均 21.879 ms、p95 55.64 ms；量測端 CPU 0.44
+其他錯誤：XX000 new multixact has more than one updating member ×21
+[取樣] 鎖等待占比 0.0078；前三名等待：LWLock:BufferContent 53%；LWLock:SerializableFinishedList 16%；LWLock:MultiXactMemberSLRU 5%；pg_stat_database 回滾 +237676、死結 +0；checkpoint +0；最低庫存 99992232
+
+===== r3_hot80_c50_nolock（python）開始 2026-12-20T06:44:35+00:00
+place_order_nolock（read committed）hot80 c50 30 s：成功 6686，tps 222.9；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 220.371 ms、p95 994.44 ms；量測端 CPU 0.01
+[取樣] 鎖等待占比 0.499；前三名等待：Lock:transactionid 50%；LWLock:MultiXactMemberSLRU 27%；LWLock:BufferContent 11%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99996645
+
+===== r3_hot80_c50_for_update（python）開始 2026-12-20T06:45:07+00:00
+place_order（read committed）hot80 c50 30 s：成功 51169，tps 1705.6；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 29.198 ms、p95 172.41 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.9056；前三名等待：Lock:tuple 78%；Lock:transactionid 13%；LWLock:LockManager 4%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99975142
+
+===== r3_hot80_c200_atomic（python）開始 2026-12-20T06:45:40+00:00
+place_order_atomic（read committed）hot80 c200 30 s：成功 31194，tps 1039.8；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 188.144 ms、p95 1127.71 ms；量測端 CPU 0.05
+[取樣] 鎖等待占比 0.5404；前三名等待：Lock:transactionid 52%；LWLock:LockManager 44%；Lock:tuple 2%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99984699
+
+===== r3_hot80_c200_serializable（python）開始 2026-12-20T06:46:15+00:00
+place_order_nolock（serializable）hot80 c200 30 s：成功 3881，tps 129.4；失敗 6731（序列化 6731、死結 0、其他 0）；重試過的交易 9241、總重試 71104（40001 共 79671 次、40P01 共 0 次）；平均 158.983 ms、p95 425.12 ms；量測端 CPU 0.17
+[取樣] 鎖等待占比 0.007；前三名等待：LWLock:BufferContent 78%；LWLock:MultiXactMemberSLRU 9%；LWLock:SerializableFinishedList 5%；pg_stat_database 回滾 +79671、死結 +0；checkpoint +0；最低庫存 99998652
+
+===== r3_hot80_c200_nolock（python）開始 2026-12-20T06:46:50+00:00
+place_order_nolock（read committed）hot80 c200 30 s：成功 3063，tps 102.1；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 1372.545 ms、p95 9027.92 ms；量測端 CPU 0.01
+[取樣] 鎖等待占比 0.5515；前三名等待：Lock:transactionid 55%；LWLock:BufferContent 30%；LWLock:LockManager 7%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998354
+
+===== r3_hot80_c200_for_update（python）開始 2026-12-20T06:47:26+00:00
+place_order（read committed）hot80 c200 30 s：成功 40310，tps 1343.7；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 146.036 ms、p95 871.7 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.9107；前三名等待：Lock:tuple 85%；LWLock:LockManager 7%；Lock:transactionid 7%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99980330
+
+===== r3_uniform_c200_atomic（python）開始 2026-12-20T06:48:01+00:00
+place_order_atomic（read committed）uniform c200 30 s：成功 341673，tps 11389.1；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 17.527 ms、p95 42.77 ms；量測端 CPU 0.38
+[取樣] 鎖等待占比 0.3578；前三名等待：LWLock:WALWrite 34%；Lock:transactionid 30%；LWLock:BufferContent 15%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998805
+
+===== r3_uniform_c200_serializable（python）開始 2026-12-20T06:48:41+00:00
+place_order_nolock（serializable）uniform c200 30 s：成功 45313，tps 1510.4；失敗 10979（序列化 94、死結 0、其他 10885）；重試過的交易 19687、總重試 39507（40001 共 39995 次、40P01 共 0 次）；平均 119.416 ms、p95 339.94 ms；量測端 CPU 0.18
+其他錯誤：53200 not enough elements in RWConflictPool to record a read/write conflict ×10885
+[取樣] 鎖等待占比 0.0004；前三名等待：LWLock:BufferContent 79%；LWLock:SerializableFinishedList 15%；LWLock:PredicateLockManager 2%；pg_stat_database 回滾 +50880、死結 +0；checkpoint +0；最低庫存 99999813
+
+===== r3_uniform_c200_nolock（python）開始 2026-12-20T06:49:15+00:00
+place_order_nolock（read committed）uniform c200 30 s：成功 153656，tps 5121.9；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 38.948 ms、p95 123.62 ms；量測端 CPU 0.22
+[取樣] 鎖等待占比 0.0324；前三名等待：LWLock:BufferContent 29%；LWLock:MultiXactOffsetSLRU 27%；LWLock:MultiXactMemberSLRU 13%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99999439
+
+===== r3_uniform_c200_for_update（python）開始 2026-12-20T06:49:52+00:00
+place_order（read committed）uniform c200 30 s：成功 297863，tps 9928.8；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 20.11 ms、p95 50.81 ms；量測端 CPU 0.34
+[取樣] 鎖等待占比 0.3744；前三名等待：LWLock:WALWrite 37%；Lock:transactionid 30%；LWLock:BufferContent 13%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99998967

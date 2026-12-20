@@ -19,3 +19,6 @@ review/
 
 project/.layout_qa/
 project/docs/tasks/*.log
+
+# tx/run_all.sh 防重複執行的鎖檔
+project/tx/out/.run_all.lock

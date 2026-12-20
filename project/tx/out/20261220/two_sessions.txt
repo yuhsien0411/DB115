@@ -1,0 +1,273 @@
+兩條 session 的超賣重現與修法（tx/two_sessions.py）
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+
+===== 情境 A：重現超賣：READ COMMITTED，拿掉 FOR UPDATE（place_order_nolock 的步驟）
+開始：2026-12-20 06:25:09 UTC　資料庫 q01_tx　商品 2
+記號：> 送出的 SQL　| psql 原始輸出　# 本程式的註解（不是輸出）　! 本程式的判斷
+06:25:09.698  重設   > CALL tx_reset(1000000); UPDATE products SET stock = 1 WHERE product_id = 2;
+06:25:09.840  重設   | CALL
+06:25:09.840  重設   | UPDATE 1
+06:25:09.903  S1   > BEGIN;
+06:25:09.903  S1   | BEGIN
+06:25:09.903  S1   | Time: 0.155 ms
+06:25:09.903  S1   # place_order 第 1 步：檢查庫存夠不夠（沒有上鎖）
+06:25:09.903  S1   > SELECT stock FROM products WHERE product_id = 2;
+06:25:09.904  S1   |  stock
+06:25:09.904  S1   | -------
+06:25:09.904  S1   |      1
+06:25:09.904  S1   | (1 row)
+06:25:09.904  S1   |
+06:25:09.904  S1   | Time: 0.745 ms
+06:25:09.904  S2   > BEGIN;
+06:25:09.904  S2   | BEGIN
+06:25:09.904  S2   | Time: 0.099 ms
+06:25:09.904  S2   # S1 還沒提交，S2 讀到的也是提交過的舊值
+06:25:09.904  S2   > SELECT stock FROM products WHERE product_id = 2;
+06:25:09.905  S2   |  stock
+06:25:09.905  S2   | -------
+06:25:09.905  S2   |      1
+06:25:09.905  S2   | (1 row)
+06:25:09.905  S2   |
+06:25:09.905  S2   | Time: 0.598 ms
+06:25:09.905  S1   # 第 2 步：寫訂單
+06:25:09.905  S1   > INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+06:25:09.905  S1   >   SELECT nextval('q01_order_id_seq'), 1, current_date, 'pending', price FROM products WHERE product_id = 2;
+06:25:09.905  S1   > INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price)
+06:25:09.905  S1   >   SELECT currval('q01_order_id_seq'), 1, 2, 1, price FROM products WHERE product_id = 2;
+06:25:09.906  S1   | INSERT 0 1
+06:25:09.906  S1   | Time: 1.150 ms
+06:25:09.907  S1   | INSERT 0 1
+06:25:09.907  S1   | Time: 0.504 ms
+06:25:09.907  S1   # 第 3 步：扣庫存（這時才鎖住商品列）
+06:25:09.907  S1   > UPDATE products SET stock = stock - 1 WHERE product_id = 2;
+06:25:09.907  S1   | UPDATE 1
+06:25:09.907  S1   | Time: 0.245 ms
+06:25:09.907  S2   # S2 已經檢查過了，照樣寫訂單
+06:25:09.907  S2   > INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+06:25:09.907  S2   >   SELECT nextval('q01_order_id_seq'), 2, current_date, 'pending', price FROM products WHERE product_id = 2;
+06:25:09.907  S2   > INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price)
+06:25:09.907  S2   >   SELECT currval('q01_order_id_seq'), 1, 2, 1, price FROM products WHERE product_id = 2;
+06:25:09.908  S2   | INSERT 0 1
+06:25:09.908  S2   | Time: 0.912 ms
+06:25:09.909  S2   | INSERT 0 1
+06:25:09.909  S2   | Time: 0.516 ms
+06:25:09.909  S2   # S2 扣庫存：那一列被 S1 鎖著
+06:25:09.909  S2   > UPDATE products SET stock = stock - 1 WHERE product_id = 2;
+06:25:10.909  S2   ! 1 秒內沒有回應：這句被擋住，還在等
+06:25:10.909  監看   > SELECT application_name AS app, pid, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, left(regexp_replace(query, '\s+', ' ', 'g'), 32) AS query FROM pg_stat_activity WHERE datname = current_database() AND application_name LIKE 'tx_S%' ORDER BY 1;
+06:25:10.942  監看   |   app  |  pid  |        state        | wait_event_type |  wait_event   | blocked_by |              query
+06:25:10.942  監看   | -------+-------+---------------------+-----------------+---------------+------------+----------------------------------
+06:25:10.942  監看   |  tx_S1 | 68826 | idle in transaction | Client          | ClientRead    | {}         | UPDATE products SET stock = stoc
+06:25:10.942  監看   |  tx_S2 | 68829 | active              | Lock            | transactionid | {68826}    | UPDATE products SET stock = stoc
+06:25:10.942  監看   | (2 rows)
+06:25:10.942  S1   > COMMIT;
+06:25:10.946  S1   | COMMIT
+06:25:10.946  S1   | Time: 3.237 ms
+06:25:10.946  S2   | UPDATE 1
+06:25:10.946  S2   | Time: 1037.050 ms (00:01.037)
+06:25:10.946  S2   ! 被擋住的那句現在完成了
+06:25:10.946  S2   > COMMIT;
+06:25:10.948  S2   | COMMIT
+06:25:10.948  S2   | Time: 2.414 ms
+06:25:10.948  結果   > SELECT (SELECT stock FROM products WHERE product_id = 2) AS stock_now, count(*) AS orders, coalesce(sum(i.quantity), 0) AS qty_sold FROM orders o JOIN order_items i USING (order_id) WHERE o.status = 'pending' AND i.product_id = 2;
+06:25:11.004  結果   |  stock_now | orders | qty_sold
+06:25:11.004  結果   | -----------+--------+----------
+06:25:11.004  結果   |         -1 |      2 |        2
+06:25:11.004  結果   | (1 row)
+! 判定：庫存 1 件，成立 2 張訂單、賣出 2 件，最後庫存 -1 → 超賣
+
+===== 情境 B：修法一：SELECT … FOR UPDATE（正本 place_order 的步驟）
+開始：2026-12-20 06:25:11 UTC　資料庫 q01_tx　商品 2
+記號：> 送出的 SQL　| psql 原始輸出　# 本程式的註解（不是輸出）　! 本程式的判斷
+06:25:11.059  重設   > CALL tx_reset(1000000); UPDATE products SET stock = 1 WHERE product_id = 2;
+06:25:11.220  重設   | CALL
+06:25:11.220  重設   | UPDATE 1
+06:25:11.299  S1   > BEGIN;
+06:25:11.299  S1   | BEGIN
+06:25:11.299  S1   | Time: 0.194 ms
+06:25:11.299  S1   # 第 1 步：先鎖住商品列再檢查
+06:25:11.299  S1   > SELECT stock FROM products WHERE product_id = 2 FOR UPDATE;
+06:25:11.301  S1   |  stock
+06:25:11.301  S1   | -------
+06:25:11.301  S1   |      1
+06:25:11.301  S1   | (1 row)
+06:25:11.301  S1   |
+06:25:11.301  S1   | Time: 1.657 ms
+06:25:11.301  S2   > BEGIN;
+06:25:11.301  S2   | BEGIN
+06:25:11.301  S2   | Time: 0.181 ms
+06:25:11.301  S2   # S2 也要鎖同一列
+06:25:11.301  S2   > SELECT stock FROM products WHERE product_id = 2 FOR UPDATE;
+06:25:12.302  S2   ! 1 秒內沒有回應：這句被擋住，還在等
+06:25:12.302  監看   > SELECT application_name AS app, pid, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, left(regexp_replace(query, '\s+', ' ', 'g'), 32) AS query FROM pg_stat_activity WHERE datname = current_database() AND application_name LIKE 'tx_S%' ORDER BY 1;
+06:25:12.334  監看   |   app  |  pid  |        state        | wait_event_type |  wait_event   | blocked_by |              query
+06:25:12.334  監看   | -------+-------+---------------------+-----------------+---------------+------------+----------------------------------
+06:25:12.334  監看   |  tx_S1 | 68849 | idle in transaction | Client          | ClientRead    | {}         | SELECT stock FROM products WHERE
+06:25:12.334  監看   |  tx_S2 | 68852 | active              | Lock            | transactionid | {68849}    | SELECT stock FROM products WHERE
+06:25:12.334  監看   | (2 rows)
+06:25:12.334  S1   > INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+06:25:12.334  S1   >   SELECT nextval('q01_order_id_seq'), 1, current_date, 'pending', price FROM products WHERE product_id = 2;
+06:25:12.334  S1   > INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price)
+06:25:12.334  S1   >   SELECT currval('q01_order_id_seq'), 1, 2, 1, price FROM products WHERE product_id = 2;
+06:25:12.335  S1   | INSERT 0 1
+06:25:12.335  S1   | Time: 1.013 ms
+06:25:12.336  S1   | INSERT 0 1
+06:25:12.336  S1   | Time: 0.543 ms
+06:25:12.336  S1   > UPDATE products SET stock = stock - 1 WHERE product_id = 2;
+06:25:12.336  S1   | UPDATE 1
+06:25:12.336  S1   | Time: 0.256 ms
+06:25:12.336  S1   > COMMIT;
+06:25:12.341  S1   | COMMIT
+06:25:12.341  S1   | Time: 4.140 ms
+06:25:12.341  S2   |  stock
+06:25:12.341  S2   | -------
+06:25:12.341  S2   |      0
+06:25:12.341  S2   | (1 row)
+06:25:12.341  S2   |
+06:25:12.341  S2   | Time: 1039.235 ms (00:01.039)
+06:25:12.341  S2   ! 被擋住的那句現在完成了
+06:25:12.341  S2   # S2 等到的是 S1 提交後的新值；不夠就放棄（place_order 回傳 NULL，整筆不成立）
+06:25:12.341  S2   > ROLLBACK;
+06:25:12.341  S2   | ROLLBACK
+06:25:12.341  S2   | Time: 0.123 ms
+06:25:12.341  結果   > SELECT (SELECT stock FROM products WHERE product_id = 2) AS stock_now, count(*) AS orders, coalesce(sum(i.quantity), 0) AS qty_sold FROM orders o JOIN order_items i USING (order_id) WHERE o.status = 'pending' AND i.product_id = 2;
+06:25:12.396  結果   |  stock_now | orders | qty_sold
+06:25:12.396  結果   | -----------+--------+----------
+06:25:12.396  結果   |          0 |      1 |        1
+06:25:12.396  結果   | (1 row)
+! 判定：庫存 1 件，成立 1 張訂單、賣出 1 件，最後庫存 0 → 正確（只賣出庫存那 1 件）
+
+===== 情境 C：修法二：原子條件更新 UPDATE … WHERE stock >= 1（place_order_atomic 的步驟）
+開始：2026-12-20 06:25:12 UTC　資料庫 q01_tx　商品 2
+記號：> 送出的 SQL　| psql 原始輸出　# 本程式的註解（不是輸出）　! 本程式的判斷
+06:25:12.454  重設   > CALL tx_reset(1000000); UPDATE products SET stock = 1 WHERE product_id = 2;
+06:25:12.597  重設   | CALL
+06:25:12.597  重設   | UPDATE 1
+06:25:12.661  S1   > BEGIN;
+06:25:12.661  S1   | BEGIN
+06:25:12.661  S1   | Time: 0.154 ms
+06:25:12.662  S1   # 檢查和扣減合成一句：有貨才扣
+06:25:12.662  S1   > UPDATE products SET stock = stock - 1 WHERE product_id = 2 AND stock >= 1;
+06:25:12.663  S1   | UPDATE 1
+06:25:12.663  S1   | Time: 1.034 ms
+06:25:12.663  S2   > BEGIN;
+06:25:12.663  S2   | BEGIN
+06:25:12.663  S2   | Time: 0.108 ms
+06:25:12.663  S2   # S2 同一句：那一列被 S1 鎖著
+06:25:12.663  S2   > UPDATE products SET stock = stock - 1 WHERE product_id = 2 AND stock >= 1;
+06:25:13.663  S2   ! 1 秒內沒有回應：這句被擋住，還在等
+06:25:13.663  監看   > SELECT application_name AS app, pid, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, left(regexp_replace(query, '\s+', ' ', 'g'), 32) AS query FROM pg_stat_activity WHERE datname = current_database() AND application_name LIKE 'tx_S%' ORDER BY 1;
+06:25:13.694  監看   |   app  |  pid  |        state        | wait_event_type |  wait_event   | blocked_by |              query
+06:25:13.694  監看   | -------+-------+---------------------+-----------------+---------------+------------+----------------------------------
+06:25:13.694  監看   |  tx_S1 | 68876 | idle in transaction | Client          | ClientRead    | {}         | UPDATE products SET stock = stoc
+06:25:13.694  監看   |  tx_S2 | 68879 | active              | Lock            | transactionid | {68876}    | UPDATE products SET stock = stoc
+06:25:13.694  監看   | (2 rows)
+06:25:13.694  S1   > INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+06:25:13.694  S1   >   SELECT nextval('q01_order_id_seq'), 1, current_date, 'pending', price FROM products WHERE product_id = 2;
+06:25:13.694  S1   > INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price)
+06:25:13.694  S1   >   SELECT currval('q01_order_id_seq'), 1, 2, 1, price FROM products WHERE product_id = 2;
+06:25:13.695  S1   | INSERT 0 1
+06:25:13.695  S1   | Time: 0.841 ms
+06:25:13.696  S1   | INSERT 0 1
+06:25:13.696  S1   | Time: 0.370 ms
+06:25:13.696  S1   > COMMIT;
+06:25:13.698  S1   | COMMIT
+06:25:13.698  S1   | Time: 2.358 ms
+06:25:13.698  S2   | UPDATE 0
+06:25:13.698  S2   | Time: 1035.193 ms (00:01.035)
+06:25:13.698  S2   ! 被擋住的那句現在完成了
+06:25:13.698  S2   # 更新到 0 列就是沒貨：不寫訂單、整筆不成立
+06:25:13.698  S2   > ROLLBACK;
+06:25:13.698  S2   | ROLLBACK
+06:25:13.698  S2   | Time: 0.096 ms
+06:25:13.698  結果   > SELECT (SELECT stock FROM products WHERE product_id = 2) AS stock_now, count(*) AS orders, coalesce(sum(i.quantity), 0) AS qty_sold FROM orders o JOIN order_items i USING (order_id) WHERE o.status = 'pending' AND i.product_id = 2;
+06:25:13.752  結果   |  stock_now | orders | qty_sold
+06:25:13.752  結果   | -----------+--------+----------
+06:25:13.752  結果   |          0 |      1 |        1
+06:25:13.752  結果   | (1 row)
+! 判定：庫存 1 件，成立 1 張訂單、賣出 1 件，最後庫存 0 → 正確（只賣出庫存那 1 件）
+
+===== 情境 D：修法三：SERIALIZABLE（SQL 和 A 一字不差，只改 BEGIN 的隔離級別）
+開始：2026-12-20 06:25:13 UTC　資料庫 q01_tx　商品 2
+記號：> 送出的 SQL　| psql 原始輸出　# 本程式的註解（不是輸出）　! 本程式的判斷
+06:25:13.808  重設   > CALL tx_reset(1000000); UPDATE products SET stock = 1 WHERE product_id = 2;
+06:25:13.945  重設   | CALL
+06:25:13.945  重設   | UPDATE 1
+06:25:14.003  S1   > BEGIN ISOLATION LEVEL SERIALIZABLE;
+06:25:14.003  S1   | BEGIN
+06:25:14.003  S1   | Time: 0.158 ms
+06:25:14.003  S1   > SELECT stock FROM products WHERE product_id = 2;
+06:25:14.004  S1   |  stock
+06:25:14.004  S1   | -------
+06:25:14.004  S1   |      1
+06:25:14.004  S1   | (1 row)
+06:25:14.004  S1   |
+06:25:14.004  S1   | Time: 0.927 ms
+06:25:14.004  S2   > BEGIN ISOLATION LEVEL SERIALIZABLE;
+06:25:14.005  S2   | BEGIN
+06:25:14.005  S2   | Time: 0.110 ms
+06:25:14.005  S2   > SELECT stock FROM products WHERE product_id = 2;
+06:25:14.005  S2   |  stock
+06:25:14.005  S2   | -------
+06:25:14.005  S2   |      1
+06:25:14.005  S2   | (1 row)
+06:25:14.005  S2   |
+06:25:14.005  S2   | Time: 0.636 ms
+06:25:14.006  S1   > INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+06:25:14.006  S1   >   SELECT nextval('q01_order_id_seq'), 1, current_date, 'pending', price FROM products WHERE product_id = 2;
+06:25:14.006  S1   > INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price)
+06:25:14.006  S1   >   SELECT currval('q01_order_id_seq'), 1, 2, 1, price FROM products WHERE product_id = 2;
+06:25:14.006  S1   | INSERT 0 1
+06:25:14.007  S1   | Time: 0.840 ms
+06:25:14.007  S1   | INSERT 0 1
+06:25:14.007  S1   | Time: 0.482 ms
+06:25:14.007  S1   > UPDATE products SET stock = stock - 1 WHERE product_id = 2;
+06:25:14.007  S1   | UPDATE 1
+06:25:14.007  S1   | Time: 0.213 ms
+06:25:14.007  S2   > INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+06:25:14.007  S2   >   SELECT nextval('q01_order_id_seq'), 2, current_date, 'pending', price FROM products WHERE product_id = 2;
+06:25:14.007  S2   > INSERT INTO order_items (order_id, line_no, product_id, quantity, unit_price)
+06:25:14.007  S2   >   SELECT currval('q01_order_id_seq'), 1, 2, 1, price FROM products WHERE product_id = 2;
+06:25:14.008  S2   | INSERT 0 1
+06:25:14.008  S2   | Time: 0.763 ms
+06:25:14.009  S2   | INSERT 0 1
+06:25:14.009  S2   | Time: 0.417 ms
+06:25:14.009  S2   > UPDATE products SET stock = stock - 1 WHERE product_id = 2;
+06:25:15.009  S2   ! 1 秒內沒有回應：這句被擋住，還在等
+06:25:15.009  監看   > SELECT application_name AS app, pid, state, wait_event_type, wait_event, pg_blocking_pids(pid) AS blocked_by, left(regexp_replace(query, '\s+', ' ', 'g'), 32) AS query FROM pg_stat_activity WHERE datname = current_database() AND application_name LIKE 'tx_S%' ORDER BY 1;
+06:25:15.041  監看   |   app  |  pid  |        state        | wait_event_type |  wait_event   | blocked_by |              query
+06:25:15.041  監看   | -------+-------+---------------------+-----------------+---------------+------------+----------------------------------
+06:25:15.041  監看   |  tx_S1 | 68901 | idle in transaction | Client          | ClientRead    | {}         | UPDATE products SET stock = stoc
+06:25:15.041  監看   |  tx_S2 | 68904 | active              | Lock            | transactionid | {68901}    | UPDATE products SET stock = stoc
+06:25:15.041  監看   | (2 rows)
+06:25:15.041  S1   > COMMIT;
+06:25:15.044  S1   | COMMIT
+06:25:15.044  S1   | Time: 2.678 ms
+06:25:15.044  S2   | ERROR:  could not serialize access due to concurrent update
+06:25:15.044  S2   | Time: 1035.476 ms (00:01.035)
+06:25:15.044  S2   ! 被擋住的那句現在完成了
+06:25:15.044  S2   # 交易已失敗，只能回滾；應用程式重試整筆交易
+06:25:15.044  S2   > ROLLBACK;
+06:25:15.044  S2   | ROLLBACK
+06:25:15.044  S2   | Time: 0.106 ms
+06:25:15.045  S2   # 重試第 2 次
+06:25:15.045  S2   > BEGIN ISOLATION LEVEL SERIALIZABLE;
+06:25:15.045  S2   | BEGIN
+06:25:15.045  S2   | Time: 0.133 ms
+06:25:15.045  S2   > SELECT stock FROM products WHERE product_id = 2;
+06:25:15.045  S2   |  stock
+06:25:15.045  S2   | -------
+06:25:15.045  S2   |      0
+06:25:15.045  S2   | (1 row)
+06:25:15.045  S2   |
+06:25:15.045  S2   | Time: 0.212 ms
+06:25:15.045  S2   # 重試時讀到的是 S1 提交後的庫存，不夠就放棄
+06:25:15.045  S2   > ROLLBACK;
+06:25:15.045  S2   | ROLLBACK
+06:25:15.045  S2   | Time: 0.079 ms
+06:25:15.045  結果   > SELECT (SELECT stock FROM products WHERE product_id = 2) AS stock_now, count(*) AS orders, coalesce(sum(i.quantity), 0) AS qty_sold FROM orders o JOIN order_items i USING (order_id) WHERE o.status = 'pending' AND i.product_id = 2;
+06:25:15.098  結果   |  stock_now | orders | qty_sold
+06:25:15.098  結果   | -----------+--------+----------
+06:25:15.098  結果   |          0 |      1 |        1
+06:25:15.098  結果   | (1 row)
+! 判定：庫存 1 件，成立 1 張訂單、賣出 1 件，最後庫存 0 → 正確（只賣出庫存那 1 件）

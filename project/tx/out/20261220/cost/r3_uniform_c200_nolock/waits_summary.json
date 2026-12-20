@@ -1,0 +1,36 @@
+{
+ "samples": 334,
+ "every_s": 0.1,
+ "actual_every_s": 0.1,
+ "share_samples_with_lock": 0.8593,
+ "share_active_backends_on_lock": 0.0324,
+ "max_client_connections_seen": 200,
+ "by_event_backend_samples": {
+  "LWLock:BufferContent": 16817,
+  "LWLock:MultiXactOffsetSLRU": 16083,
+  "LWLock:MultiXactMemberSLRU": 7786,
+  "LWLock:MultiXactOffsetBuffer": 7315,
+  "LWLock:MultiXactMemberBuffer": 4001,
+  "LWLock:WALWrite": 2391,
+  "Lock:transactionid": 1908,
+  "none:none": 1432,
+  "Client:ClientRead": 492,
+  "LWLock:WALInsert": 266,
+  "IO:WALSync": 261,
+  "LWLock:LockManager": 65,
+  "IO:SLRURead": 23,
+  "IPC:ProcArrayGroupUpdate": 22,
+  "LWLock:XactSLRU": 11,
+  "Timeout:SpinDelay": 10,
+  "IO:WALWrite": 7,
+  "LWLock:ProcArray": 6,
+  "LWLock:MultiXactGen": 3,
+  "IO:DataFileExtend": 2,
+  "Lock:extend": 2,
+  "LWLock:XidGen": 1
+ },
+ "definitions": {
+  "share_samples_with_lock": "至少有一個 active 連線在等 Lock 類事件的取樣次數 ÷ 總取樣次數",
+  "share_active_backends_on_lock": "所有取樣中，等 Lock 類事件的連線數總和 ÷ active 連線數總和（提案判準 2 採用此項）"
+ }
+}
