@@ -1,0 +1,13 @@
+pgbench (16.15 (Ubuntu 16.15-0ubuntu0.24.04.1))
+transaction type: /workspace/project/pg/pg_hot5.sql
+scaling factor: 1
+query mode: simple
+number of clients: 200
+number of threads: 16
+maximum number of tries: 1
+duration: 60 s
+number of transactions actually processed: 116874
+number of failed transactions: 0 (0.000%)
+latency average = 103.018 ms
+initial connection time = 141.458 ms
+tps = 1941.402256 (without initial connection time)

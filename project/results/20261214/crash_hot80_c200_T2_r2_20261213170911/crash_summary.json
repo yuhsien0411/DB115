@@ -1,0 +1,23 @@
+{
+ "run_id": "crash_hot80_c200_T2_r2_20261213170911",
+ "repeat": 2,
+ "failed_component": "redis(SIGKILL)",
+ "redis_persistence": "save='', appendonly=no",
+ "flush_interval_s": 2.0,
+ "last_flush_commit_at": 1797181785.757478,
+ "crash_at": 1797181787.307045,
+ "actual_exposure_s": 1.6,
+ "baseline_B0": 2440867411,
+ "acknowledged_N": 2987547,
+ "failed_ops": 200,
+ "unknown_ops": 0,
+ "pg_increment_P": 2839544,
+ "pg_gap_N_minus_P": 148003,
+ "redis_recovered_count": "dbsize=0",
+ "pg_increment_after_recovery": 2839544,
+ "net_gap_after_recovery": 148003,
+ "R_ops_per_s": 90988.8,
+ "loss_ratio": 1.0166,
+ "raw_log_path": "results/20261214/crash_hot80_c200_T2_r2_20261213170911",
+ "notes": "bound=acks_after_last_snapshot=148562; throughput=90988.8/s over 32.83s; ref throughput*T=181978; acked_lost in [148003, 148003] (in_flight=200, sent_before_snapshot=0); phase=0.8; exposure from snap_ts; kill_after=30; load_before_crash_s=32.83; loss_ratio=gap/(R*0.8*T)=1.0166; flush_ms_median=38.90; flush_ms_max=53.14; criterion3=PASS"
+}

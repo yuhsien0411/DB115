@@ -1,0 +1,4 @@
+{"event": "worker_start", "run_id": "redis_uniform1000_c50_r1_20261214153115", "interval_s": 5.0, "ts": 1797262276.277662}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2458655966, "snap_ts": 1797262281.279904, "ms": 39.69, "ts": 1797262281.319598}
+{"event": "flush", "final": true, "changed": 1000, "redis_sum": 2458739794, "snap_ts": 1797262282.565297, "ms": 20.47, "ts": 1797262282.585768}
+{"event": "worker_stop", "code": 0, "ts": 1797262282.586317}

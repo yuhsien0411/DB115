@@ -1,0 +1,13 @@
+[OK] 殘留的實驗行程或網站：0 個
+[OK] PostgreSQL 其他 client 連線：0 條
+[OK] Redis 其他 client 連線：0 條
+[OK] PostgreSQL 名額：需要 200（取樣器另 1 條），max_connections=500
+[OK] Redis 名額：需要 200，maxclients=10000
+[OK] 檔案描述元上限（ulimit -n）：1048576，至少需要 456
+全部通過，可以開始壓測。
+[2026-12-14 16:40:49] 開始：main=1 rounds=[1 2 3] concurrency=[200] scenarios=[hot5] backends=[pg redis] T=5 crosscheck=0 nprod=[] crash_T=[]x3
+[2026-12-14 16:40:49] RUN [1/6] python3 run_cell.py --backend pg --scenario hot5 --concurrency 200 --round 1 --results results/20261214_rerun
+[2026-12-14 16:42:20] EXIT 0 [1/6] 完成 16%  python3 run_cell.py --backend pg --scenario hot5 --concurrency 200 --round 1 --results results/20261214_rerun
+[2026-12-14 16:42:20] RUN [2/6] python3 run_cell.py --backend redis --scenario hot5 --concurrency 200 --round 1 --interval 5 --results results/20261214_rerun
+[2026-12-14 16:43:55] EXIT 0 [2/6] 完成 33%  python3 run_cell.py --backend redis --scenario hot5 --concurrency 200 --round 1 --interval 5 --results results/20261214_rerun
+[2026-12-14 16:43:55] RUN [3/6] python3 run_cell.py --backend redis --scenario hot5 --concurrency 200 --round 2 --interval 5 --results results/20261214_rerun

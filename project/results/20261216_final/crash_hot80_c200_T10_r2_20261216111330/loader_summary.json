@@ -1,0 +1,32 @@
+{
+ "run_id": "crash_hot80_c200_T10_r2_20261216111330",
+ "backend": "redis",
+ "scenario": "hot80",
+ "concurrency": 200,
+ "procs": 8,
+ "seed": 1,
+ "warmup_s": 0.0,
+ "measured_s": 190.0,
+ "t_start": 1797419614.265495,
+ "t_measure_start": 1797419614.265495,
+ "t_measure_end": 1797419804.265495,
+ "ack_log": true,
+ "successful_ops": 4444362,
+ "successful_ops_warmup": 0,
+ "successful_ops_total": 4444362,
+ "error_ops": 200,
+ "unknown_ops": 0,
+ "error_ops_warmup": 0,
+ "unknown_ops_warmup": 0,
+ "errors": {
+  "ConnectionError": 200
+ },
+ "success_ops_per_s": 23391.4,
+ "p95_ms": 2.91,
+ "mean_ms": 2.03,
+ "latency_samples": 4444362,
+ "hot_share_actual": 0.8001,
+ "worker_exitcodes_nonzero": [],
+ "late_start_s": 0.0,
+ "valid": true
+}

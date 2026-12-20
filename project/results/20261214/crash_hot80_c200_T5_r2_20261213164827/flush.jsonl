@@ -1,0 +1,10 @@
+{"event": "worker_start", "run_id": "crash_hot80_c200_T5_r2_20261213164827", "interval_s": 5.0, "ts": 1797180507.610686}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2397732523, "snap_ts": 1797180512.612143, "ms": 38.3, "ts": 1797180512.650447}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2398225838, "snap_ts": 1797180517.616141, "ms": 38.7, "ts": 1797180517.65485}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2398704974, "snap_ts": 1797180522.612128, "ms": 41.6, "ts": 1797180522.653735}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2399183434, "snap_ts": 1797180527.612136, "ms": 36.04, "ts": 1797180527.648181}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2399641866, "snap_ts": 1797180532.616109, "ms": 32.84, "ts": 1797180532.64895}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2400105522, "snap_ts": 1797180537.612155, "ms": 40.74, "ts": 1797180537.652896}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2400550040, "snap_ts": 1797180542.609996, "ms": 48.17, "ts": 1797180542.658172}
+{"event": "redis_unreachable", "error": "ConnectionError", "final": true, "ts": 1797180547.550153}
+{"event": "worker_stop", "code": 0, "ts": 1797180547.55066}

@@ -1,0 +1,13 @@
+pgbench (16.15 (Ubuntu 16.15-0ubuntu0.24.04.1))
+transaction type: /workspace/project/pg/pg_uniformN.sql
+scaling factor: 1
+query mode: simple
+number of clients: 200
+number of threads: 16
+maximum number of tries: 1
+duration: 60 s
+number of transactions actually processed: 2195215
+number of failed transactions: 0 (0.000%)
+latency average = 5.462 ms
+initial connection time = 143.685 ms
+tps = 36616.314685 (without initial connection time)

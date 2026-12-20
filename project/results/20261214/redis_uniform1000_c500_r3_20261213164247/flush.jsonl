@@ -1,0 +1,22 @@
+{"event": "worker_start", "run_id": "redis_uniform1000_c500_r3_20261213164247", "interval_s": 5.0, "ts": 1797180168.085351}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2377427921, "snap_ts": 1797180173.089576, "ms": 70.69, "ts": 1797180173.160275}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2377788098, "snap_ts": 1797180178.089534, "ms": 47.69, "ts": 1797180178.137228}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2378211069, "snap_ts": 1797180183.088043, "ms": 42.64, "ts": 1797180183.130691}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2378629767, "snap_ts": 1797180188.088104, "ms": 56.47, "ts": 1797180188.144577}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2379003961, "snap_ts": 1797180193.08807, "ms": 70.63, "ts": 1797180193.158707}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2379364126, "snap_ts": 1797180198.088054, "ms": 52.94, "ts": 1797180198.141003}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2379755397, "snap_ts": 1797180203.088085, "ms": 52.03, "ts": 1797180203.140119}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2380100163, "snap_ts": 1797180208.087914, "ms": 62.54, "ts": 1797180208.150461}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2380461193, "snap_ts": 1797180213.086253, "ms": 53.19, "ts": 1797180213.139446}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2380826038, "snap_ts": 1797180218.086202, "ms": 53.08, "ts": 1797180218.139286}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2381194674, "snap_ts": 1797180223.086329, "ms": 59.46, "ts": 1797180223.145791}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2381565427, "snap_ts": 1797180228.086237, "ms": 40.59, "ts": 1797180228.126829}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2381929245, "snap_ts": 1797180233.08793, "ms": 61.5, "ts": 1797180233.149438}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2382304512, "snap_ts": 1797180238.086234, "ms": 46.31, "ts": 1797180238.132547}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2382670762, "snap_ts": 1797180243.085216, "ms": 31.8, "ts": 1797180243.117021}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2383037538, "snap_ts": 1797180248.086793, "ms": 53.35, "ts": 1797180248.140144}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2383407036, "snap_ts": 1797180253.086243, "ms": 65.41, "ts": 1797180253.151653}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2383779101, "snap_ts": 1797180258.084617, "ms": 59.72, "ts": 1797180258.144347}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2384069643, "snap_ts": 1797180263.086296, "ms": 22.14, "ts": 1797180263.108436}
+{"event": "flush", "final": true, "changed": 0, "redis_sum": 2384069643, "snap_ts": 1797180263.76246, "ms": 6.49, "ts": 1797180263.768956}
+{"event": "worker_stop", "code": 0, "ts": 1797180263.769607}
