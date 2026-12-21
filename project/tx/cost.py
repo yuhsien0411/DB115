@@ -24,6 +24,7 @@ tx_reset（清掉實驗訂單、庫存 1 億）→ VACUUM (ANALYZE) → CHECKPOI
   python3 tx/cost.py --out tx/out/<批次>                   # 預設：hot80 c50、hot80 c200、uniform c200；3 輪 × 30 秒
   python3 tx/cost.py --out tx/out/<批次>/pgbench --tool pgbench --rounds 1 --variants nolock for_update atomic
   python3 tx/cost.py --out ... --cells hot80:200 --rounds 1 --duration 5 --warmup 3   # 煙霧測試
+  python3 tx/cost.py --out ... --rounds 1 --first-round 2   # 只跑第 2 輪（種子與輪換同正式第 2 輪）；見 tx/crosscheck.sh
 輸出：<out>/cost_runs.csv、<out>/cost_raw.txt（每次量測的原始摘要）、<out>/cost/<run>/（取樣與 pgbench 原始檔）
 """
 import argparse
@@ -337,6 +338,8 @@ def main():
     ap.add_argument("--cells", nargs="+", default=["hot80:50", "hot80:200", "uniform:200"], help="情境:併發")
     ap.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=list(VARIANTS))
     ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--first-round", type=int, default=1,
+                    help="第一輪的編號（決定 python 的亂數種子與寫法輪換）；tx/crosscheck.sh 分次跑單輪時用")
     ap.add_argument("--duration", type=int, default=30, help="每次量測秒數")
     ap.add_argument("--warmup", type=int, default=10, help="每格每種寫法的暖機秒數（不記錄）")
     ap.add_argument("--max-tries", type=int, default=10)
@@ -371,7 +374,7 @@ def main():
         raw.write(f"代價量測原始輸出（tx/cost.py --tool {a.tool}，commit {meta['commit']}）\n"
                   f"{json.dumps(meta['pg'], ensure_ascii=False)}；CPU {os.cpu_count()} 核\n")
         w = None
-        for rnd in range(1, a.rounds + 1):
+        for rnd in range(a.first_round, a.first_round + a.rounds):
             for scen, conc in cells:
                 k = (rnd - 1) % len(a.variants)
                 for v in a.variants[k:] + a.variants[:k]:  # 每輪輪換先後

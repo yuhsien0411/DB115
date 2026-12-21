@@ -1,0 +1,5 @@
+tool,round,scenario,conc,variant,started_at,duration_s,tps,txns,failed,failed_ser,failed_deadlock,failed_other,ser_errors,deadlock_errors,retried_txns,total_retries,lat_avg_ms,p95_ms,client_cpu,aborted,error_messages,fail_pct,retried_pct,wasted_pct,lock_share,top_waits,db_rollback,db_deadlocks,checkpoints,min_stock
+pgbench,3,hot80,50,for_update,2026-12-20T16:58:33+00:00,30,1743.2,52368,0,0,0,0,,,0,0,28.682,167.59,,0,,0.0,0.0,0.0,0.8932,Lock:tuple 77%；Lock:transactionid 12%；LWLock:LockManager 5%,0,0,0,99974825
+pgbench,3,hot80,50,atomic,2026-12-20T16:59:05+00:00,30,1571.7,47216,0,0,0,0,,,0,0,31.813,176.02,,0,,0.0,0.0,0.0,0.6635,Lock:transactionid 63%；LWLock:LockManager 28%；Lock:tuple 3%,0,0,0,99977148
+pgbench,3,hot80,200,for_update,2026-12-20T16:59:37+00:00,30,1347.4,40687,0,0,0,0,,,0,0,148.435,881.55,,0,,0.0,0.0,0.0,0.9222,Lock:tuple 86%；Lock:transactionid 6%；LWLock:LockManager 6%,0,0,0,99979897
+pgbench,3,hot80,200,atomic,2026-12-20T17:00:08+00:00,30,1021.9,30915,0,0,0,0,,,0,0,195.709,1147.31,,0,,0.0,0.0,0.0,0.5028,LWLock:LockManager 48%；Lock:transactionid 48%；Lock:tuple 2%,0,0,0,99985063

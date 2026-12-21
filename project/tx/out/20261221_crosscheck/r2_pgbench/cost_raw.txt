@@ -1,0 +1,78 @@
+代價量測原始輸出（tx/cost.py --tool pgbench，commit 4f763c1（tx/ 有未提交修改））
+{"checkpoint_timeout": "300", "default_transaction_isolation": "read committed", "max_connections": "500", "max_pred_locks_per_transaction": "64", "max_wal_size": "1024", "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)", "shared_buffers": "16384", "synchronous_commit": "on"}；CPU 12 核
+
+===== r2_hot80_c50_atomic（pgbench）開始 2026-12-20T16:49:28+00:00
+$ pgbench -n -c 50 -j 8 -T 30 --max-tries 10 --failures-detailed -f tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_atomic.sql -l --log-prefix tx/out/20261221_crosscheck/r2_pgbench/cost/r2_hot80_c50_atomic/pgbench_log q01_tx
+transaction type: tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_atomic.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 16953
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 88.823 ms
+tps = 562.914952 (without initial connection time)
+[取樣] 鎖等待占比 0.8329；前三名等待：Lock:transactionid 80%；LWLock:LockManager 12%；Lock:tuple 3%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99991693
+
+===== r2_hot80_c50_for_update（pgbench）開始 2026-12-20T16:49:59+00:00
+$ pgbench -n -c 50 -j 8 -T 30 --max-tries 10 --failures-detailed -f tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_for_update.sql -l --log-prefix tx/out/20261221_crosscheck/r2_pgbench/cost/r2_hot80_c50_for_update/pgbench_log q01_tx
+transaction type: tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_for_update.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 17410
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 86.477 ms
+tps = 578.190886 (without initial connection time)
+[取樣] 鎖等待占比 0.9295；前三名等待：Lock:tuple 73%；Lock:transactionid 20%；LWLock:LockManager 2%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99991645
+
+===== r2_hot80_c200_atomic（pgbench）開始 2026-12-20T16:50:30+00:00
+$ pgbench -n -c 200 -j 8 -T 30 --max-tries 10 --failures-detailed -f tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_atomic.sql -l --log-prefix tx/out/20261221_crosscheck/r2_pgbench/cost/r2_hot80_c200_atomic/pgbench_log q01_tx
+transaction type: tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_atomic.sql
+scaling factor: 1
+query mode: simple
+number of clients: 200
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 14735
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 415.345 ms
+tps = 481.527088 (without initial connection time)
+[取樣] 鎖等待占比 0.578；前三名等待：Lock:transactionid 56%；LWLock:LockManager 41%；Lock:tuple 2%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99992845
+
+===== r2_hot80_c200_for_update（pgbench）開始 2026-12-20T16:51:02+00:00
+$ pgbench -n -c 200 -j 8 -T 30 --max-tries 10 --failures-detailed -f tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_for_update.sql -l --log-prefix tx/out/20261221_crosscheck/r2_pgbench/cost/r2_hot80_c200_for_update/pgbench_log q01_tx
+transaction type: tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_for_update.sql
+scaling factor: 1
+query mode: simple
+number of clients: 200
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 16416
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 371.735 ms
+tps = 538.017000 (without initial connection time)
+[取樣] 鎖等待占比 0.867；前三名等待：Lock:tuple 70%；Lock:transactionid 17%；LWLock:LockManager 12%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99991945

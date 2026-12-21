@@ -1,0 +1,76 @@
+== synchronous_commit 對照 2026-12-21 01:03:45 台灣時間；commit 4f763c1；資料庫 q01_tx
+== 伺服器設定：synchronous_commit=on，fsync=on，wal_sync_method=fdatasync
+
+===== 第 1 次 synchronous_commit=on hot80 c50 FOR UPDATE 開始 2026-12-20T17:03:51Z
+$ PGOPTIONS='-c synchronous_commit=on' pgbench -n -c 50 -j 8 -T 30 -f hot80_for_update.sql q01_tx
+number of clients: 50
+number of transactions actually processed: 52515
+number of failed transactions: 0 (0.000%)
+latency average = 28.608 ms
+tps = 1747.765330 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 43369
+
+===== 第 1 次 synchronous_commit=on uniform c200 FOR UPDATE 開始 2026-12-20T17:04:29Z
+$ PGOPTIONS='-c synchronous_commit=on' pgbench -n -c 200 -j 8 -T 30 -f uniform_for_update.sql q01_tx
+number of clients: 200
+number of transactions actually processed: 318872
+number of failed transactions: 0 (0.000%)
+latency average = 18.853 ms
+tps = 10608.409971 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 11320
+
+===== 第 1 次 synchronous_commit=off hot80 c50 FOR UPDATE 開始 2026-12-20T17:05:11Z
+$ PGOPTIONS='-c synchronous_commit=off' pgbench -n -c 50 -j 8 -T 30 -f hot80_for_update.sql q01_tx
+number of clients: 50
+number of transactions actually processed: 130381
+number of failed transactions: 0 (0.000%)
+latency average = 11.512 ms
+tps = 4343.408322 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 163
+
+===== 第 1 次 synchronous_commit=off uniform c200 FOR UPDATE 開始 2026-12-20T17:05:50Z
+$ PGOPTIONS='-c synchronous_commit=off' pgbench -n -c 200 -j 8 -T 30 -f uniform_for_update.sql q01_tx
+number of clients: 200
+number of transactions actually processed: 370677
+number of failed transactions: 0 (0.000%)
+latency average = 16.219 ms
+tps = 12331.002883 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 317
+
+===== 第 2 次 synchronous_commit=on hot80 c50 FOR UPDATE 開始 2026-12-20T17:06:32Z
+$ PGOPTIONS='-c synchronous_commit=on' pgbench -n -c 50 -j 8 -T 30 -f hot80_for_update.sql q01_tx
+number of clients: 50
+number of transactions actually processed: 52307
+number of failed transactions: 0 (0.000%)
+latency average = 28.713 ms
+tps = 1741.391321 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 43212
+
+===== 第 2 次 synchronous_commit=on uniform c200 FOR UPDATE 開始 2026-12-20T17:07:10Z
+$ PGOPTIONS='-c synchronous_commit=on' pgbench -n -c 200 -j 8 -T 30 -f uniform_for_update.sql q01_tx
+number of clients: 200
+number of transactions actually processed: 318108
+number of failed transactions: 0 (0.000%)
+latency average = 18.899 ms
+tps = 10582.847037 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 11429
+
+===== 第 2 次 synchronous_commit=off hot80 c50 FOR UPDATE 開始 2026-12-20T17:07:52Z
+$ PGOPTIONS='-c synchronous_commit=off' pgbench -n -c 50 -j 8 -T 30 -f hot80_for_update.sql q01_tx
+number of clients: 50
+number of transactions actually processed: 129451
+number of failed transactions: 0 (0.000%)
+latency average = 11.596 ms
+tps = 4311.699096 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 160
+
+===== 第 2 次 synchronous_commit=off uniform c200 FOR UPDATE 開始 2026-12-20T17:08:31Z
+$ PGOPTIONS='-c synchronous_commit=off' pgbench -n -c 200 -j 8 -T 30 -f uniform_for_update.sql q01_tx
+number of clients: 200
+number of transactions actually processed: 381292
+number of failed transactions: 0 (0.000%)
+latency average = 15.771 ms
+tps = 12681.323786 (without initial connection time)
+[pg_stat_wal] 量測期間 WAL fsync 次數 324
+
+== 完成 2026-12-21 01:09:08 台灣時間

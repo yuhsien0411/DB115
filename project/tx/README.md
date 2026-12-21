@@ -27,6 +27,10 @@ python3 tools/build_tx_report.py --data tx/out/<日期>    # → 題01-C_交易�
 | `isolation.sh` | 隔離級別證據：設定、各連線路徑實際級別、程式碼 grep，加上 `rc_anomalies.py` | `isolation.txt` |
 | `rc_anomalies.py` | READ COMMITTED 下仍會發生的五種異常（對照 REPEATABLE READ／SERIALIZABLE） | （併入 `isolation.txt`） |
 | `summarize.py` | CSV → 報告用的 Markdown 表格（分段，報告以 `<!-- md: … -->` 引入） | `summary.md` |
+| `crosscheck.sh` | pgbench 對照落差的交錯重跑：hot80 c50／c200 × FOR UPDATE／原子 UPDATE，python 與 pgbench 交錯各 3 輪（約 20 分鐘；`--smoke` 約 2 分鐘） | `tx/out/<日期>_crosscheck/` |
+| `crosscheck_summary.py` | 交錯重跑的摘要：逐輪並排、時間順序（含 WAL 等待、整機 CPU／iowait）、pgbench 每秒吞吐、正式批次的 WAL 等待對照；報告用的段落是 `#timeline`、`#ref_wal` | `summary.md` |
+| `fsync_check.sh` | 驗證 hot80 的吞吐受 commit 的 WAL fsync 限制：hot80 c50、uniform c200 的 FOR UPDATE，`synchronous_commit` on／off 交錯各 2 次（約 6 分鐘；只對 pgbench 自己的連線關閉，不改伺服器設定） | `tx/out/<日期>_fsync_check/fsync_check.txt` |
+| `fsync_check_summary.py` | 上一項的摘要：吞吐、WAL fsync 次數、每次 fsync 合併的 commit 數；報告用的段落是 `#report` | `summary.md` |
 
 ## 四種寫法
 

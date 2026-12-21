@@ -1,0 +1,18 @@
+代價量測原始輸出（tx/cost.py --tool python，commit 4f763c1（tx/ 有未提交修改））
+{"checkpoint_timeout": "300", "default_transaction_isolation": "read committed", "max_connections": "500", "max_pred_locks_per_transaction": "64", "max_wal_size": "1024", "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)", "shared_buffers": "16384", "synchronous_commit": "on"}；CPU 12 核
+
+===== r1_hot80_c50_for_update（python）開始 2026-12-20T16:41:30+00:00
+place_order（read committed）hot80 c50 5 s：成功 8591，tps 1718.2；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 28.551 ms、p95 168.76 ms；量測端 CPU 0.07
+[取樣] 鎖等待占比 0.9109；前三名等待：Lock:tuple 82%；Lock:transactionid 9%；LWLock:LockManager 3%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99995775
+
+===== r1_hot80_c50_atomic（python）開始 2026-12-20T16:41:38+00:00
+place_order_atomic（read committed）hot80 c50 5 s：成功 7797，tps 1559.4；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 31.371 ms、p95 169.35 ms；量測端 CPU 0.06
+[取樣] 鎖等待占比 0.6551；前三名等待：Lock:transactionid 61%；LWLock:LockManager 29%；Lock:tuple 4%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99996163
+
+===== r1_hot80_c200_for_update（python）開始 2026-12-20T16:41:45+00:00
+place_order（read committed）hot80 c200 5 s：成功 6735，tps 1347.0；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 132.278 ms、p95 781.4 ms；量測端 CPU 0.06
+[取樣] 鎖等待占比 0.9008；前三名等待：Lock:tuple 84%；LWLock:LockManager 7%；Lock:transactionid 6%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99996566
+
+===== r1_hot80_c200_atomic（python）開始 2026-12-20T16:41:55+00:00
+place_order_atomic（read committed）hot80 c200 5 s：成功 5392，tps 1078.4；失敗 0（序列化 0、死結 0、其他 0）；重試過的交易 0、總重試 0（40001 共 0 次、40P01 共 0 次）；平均 162.115 ms、p95 935.43 ms；量測端 CPU 0.06
+[取樣] 鎖等待占比 0.5599；前三名等待：Lock:transactionid 51%；LWLock:LockManager 41%；Lock:tuple 5%；pg_stat_database 回滾 +0、死結 +0；checkpoint +0；最低庫存 99997192

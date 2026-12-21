@@ -1,0 +1,17 @@
+pgbench (16.15 (Ubuntu 16.15-0ubuntu0.24.04.1))
+transaction type: tx/out/20261221_crosscheck/r2_pgbench/cost/scripts/hot80_for_update.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 17410
+number of failed transactions: 0 (0.000%)
+number of serialization failures: 0 (0.000%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 0 (0.000%)
+total number of retries: 0
+latency average = 86.477 ms
+initial connection time = 29.010 ms
+tps = 578.190886 (without initial connection time)
