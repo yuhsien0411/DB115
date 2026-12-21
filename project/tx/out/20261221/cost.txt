@@ -1,0 +1,41 @@
+代價量測（tx/cost.py，python）2026-12-21T09:58:43+00:00；3 格 × 4 種 × 3 輪 × 30 秒（暖機 12 × 10 秒）；預估 25 分鐘
+  暖機 hot80 c50 完成
+  暖機 hot80 c200 完成
+  暖機 uniform c200 完成
+10:01:23  r1 hot80   c50  nolock       tps    211.0  失敗 0.00%  重試過 0.00%  p95 999.99 ms  鎖等待 0.4521  Lock:transactionid 45%；LWLock:MultiXactMemberSLRU 30%；LWLock:BufferContent 11%
+10:01:56  r1 hot80   c50  for_update   tps   1718.7  失敗 0.00%  重試過 0.00%  p95 171.57 ms  鎖等待 0.8873  Lock:tuple 74%；Lock:transactionid 15%；LWLock:LockManager 6%
+10:02:29  r1 hot80   c50  atomic       tps   1570.6  失敗 0.00%  重試過 0.00%  p95 175.25 ms  鎖等待 0.657  Lock:transactionid 62%；LWLock:LockManager 29%；Lock:tuple 3%
+10:03:02  r1 hot80   c50  serializable tps    710.9  失敗 45.48%  重試過 86.21%  p95 56.29 ms  鎖等待 0.0083  LWLock:BufferContent 50%；LWLock:SerializableFinishedList 19%；LWLock:SerializableXactHash 4%
+10:03:35  r1 hot80   c200 nolock       tps    101.9  失敗 0.00%  重試過 0.00%  p95 8403.67 ms  鎖等待 0.5918  Lock:transactionid 59%；LWLock:BufferContent 27%；LWLock:LockManager 6%
+10:04:11  r1 hot80   c200 for_update   tps   1333.0  失敗 0.00%  重試過 0.00%  p95 865.62 ms  鎖等待 0.9093  Lock:tuple 84%；LWLock:LockManager 7%；Lock:transactionid 7%
+10:04:46  r1 hot80   c200 atomic       tps   1026.1  失敗 0.00%  重試過 0.00%  p95 1115.93 ms  鎖等待 0.5035  Lock:transactionid 48%；LWLock:LockManager 48%；Lock:tuple 2%
+10:05:21  r1 hot80   c200 serializable tps    120.2  失敗 64.11%  重試過 86.50%  p95 430.32 ms  鎖等待 0.0021  LWLock:BufferContent 76%；LWLock:MultiXactMemberSLRU 11%；LWLock:SerializableFinishedList 5%
+10:05:56  r1 uniform c200 nolock       tps   4862.1  失敗 0.00%  重試過 0.00%  p95 128.14 ms  鎖等待 0.0356  LWLock:BufferContent 28%；LWLock:MultiXactOffsetSLRU 27%；LWLock:MultiXactMemberSLRU 15%
+10:06:32  r1 uniform c200 for_update   tps  10265.4  失敗 0.00%  重試過 0.00%  p95 49.58 ms  鎖等待 0.3788  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 14%
+10:07:11  r1 uniform c200 atomic       tps  11400.1  失敗 0.00%  重試過 0.00%  p95 42.77 ms  鎖等待 0.3545  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 14%
+10:07:51  r1 uniform c200 serializable tps   1537.7  失敗 17.21%  重試過 35.70%  p95 336.32 ms  鎖等待 0.0005  LWLock:BufferContent 78%；LWLock:SerializableFinishedList 16%；LWLock:PredicateLockManager 2%
+10:08:26  r2 hot80   c50  for_update   tps   1695.1  失敗 0.00%  重試過 0.00%  p95 172.35 ms  鎖等待 0.9026  Lock:tuple 78%；Lock:transactionid 13%；LWLock:LockManager 4%
+10:08:59  r2 hot80   c50  atomic       tps    565.9  失敗 0.00%  重試過 0.00%  p95 489.79 ms  鎖等待 0.8036  Lock:transactionid 77%；LWLock:LockManager 15%；Lock:tuple 3%
+10:09:32  r2 hot80   c50  serializable tps    417.3  失敗 60.73%  重試過 91.93%  p95 59.1 ms  鎖等待 0.0212  LWLock:BufferContent 49%；LWLock:SerializableFinishedList 12%；LWLock:MultiXactMemberSLRU 8%
+10:10:05  r2 hot80   c50  nolock       tps    237.3  失敗 0.00%  重試過 0.00%  p95 999.36 ms  鎖等待 0.5609  Lock:transactionid 56%；LWLock:MultiXactMemberSLRU 20%；LWLock:BufferContent 9%
+10:10:38  r2 hot80   c200 for_update   tps    534.1  失敗 0.00%  重試過 0.00%  p95 2183.08 ms  鎖等待 0.8242  Lock:tuple 66%；Lock:transactionid 17%；LWLock:LockManager 16%
+10:11:13  r2 hot80   c200 atomic       tps    463.5  失敗 0.00%  重試過 0.00%  p95 2428.04 ms  鎖等待 0.646  Lock:transactionid 63%；LWLock:LockManager 34%；Lock:tuple 2%
+10:11:48  r2 hot80   c200 serializable tps    126.0  失敗 68.62%  重試過 89.06%  p95 451.46 ms  鎖等待 0.0015  LWLock:BufferContent 74%；LWLock:MultiXactMemberSLRU 13%；LWLock:SerializableFinishedList 5%
+10:12:22  r2 hot80   c200 nolock       tps     97.8  失敗 0.00%  重試過 0.00%  p95 8561.06 ms  鎖等待 0.5881  Lock:transactionid 59%；LWLock:BufferContent 28%；LWLock:LockManager 5%
+10:12:58  r2 uniform c200 for_update   tps   9967.9  失敗 0.00%  重試過 0.00%  p95 50.92 ms  鎖等待 0.3792  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 14%
+10:13:37  r2 uniform c200 atomic       tps  11834.5  失敗 0.00%  重試過 0.00%  p95 42.34 ms  鎖等待 0.3675  LWLock:WALWrite 34%；Lock:transactionid 31%；LWLock:BufferContent 15%
+10:14:17  r2 uniform c200 serializable tps   1566.1  失敗 13.63%  重試過 36.60%  p95 337.39 ms  鎖等待 0.001  LWLock:BufferContent 78%；LWLock:SerializableFinishedList 16%；LWLock:PredicateLockManager 2%
+10:14:52  r2 uniform c200 nolock       tps   4996.8  失敗 0.00%  重試過 0.00%  p95 126.8 ms  鎖等待 0.0319  LWLock:BufferContent 28%；LWLock:MultiXactOffsetSLRU 26%；LWLock:MultiXactMemberSLRU 16%
+10:15:29  r3 hot80   c50  atomic       tps   1548.3  失敗 0.00%  重試過 0.00%  p95 174.86 ms  鎖等待 0.653  Lock:transactionid 62%；LWLock:LockManager 29%；Lock:tuple 3%
+10:16:02  r3 hot80   c50  serializable tps    729.3  失敗 45.24%  重試過 86.41%  p95 55.72 ms  鎖等待 0.0076  LWLock:BufferContent 53%；LWLock:SerializableFinishedList 16%；LWLock:MultiXactOffsetSLRU 4%
+10:16:35  r3 hot80   c50  nolock       tps    217.7  失敗 0.00%  重試過 0.00%  p95 1020.23 ms  鎖等待 0.4916  Lock:transactionid 49%；LWLock:MultiXactMemberSLRU 28%；LWLock:BufferContent 11%
+10:17:07  r3 hot80   c50  for_update   tps   1703.7  失敗 0.00%  重試過 0.00%  p95 169.92 ms  鎖等待 0.9079  Lock:tuple 78%；Lock:transactionid 13%；LWLock:LockManager 4%
+10:17:41  r3 hot80   c200 atomic       tps   1037.2  失敗 0.00%  重試過 0.00%  p95 1110.08 ms  鎖等待 0.5179  Lock:transactionid 50%；LWLock:LockManager 46%；Lock:tuple 2%
+10:18:15  r3 hot80   c200 serializable tps    130.0  失敗 64.05%  重試過 86.59%  p95 418.72 ms  鎖等待 0.0027  LWLock:BufferContent 77%；LWLock:MultiXactMemberSLRU 10%；LWLock:SerializableFinishedList 5%
+10:18:50  r3 hot80   c200 nolock       tps    105.6  失敗 0.00%  重試過 0.00%  p95 8487.12 ms  鎖等待 0.5826  Lock:transactionid 58%；LWLock:BufferContent 29%；LWLock:MultiXactMemberSLRU 5%
+10:19:26  r3 hot80   c200 for_update   tps   1343.9  失敗 0.00%  重試過 0.00%  p95 872.76 ms  鎖等待 0.9071  Lock:tuple 85%；LWLock:LockManager 7%；Lock:transactionid 6%
+10:20:01  r3 uniform c200 atomic       tps  11863.8  失敗 0.00%  重試過 0.00%  p95 41.98 ms  鎖等待 0.37  LWLock:WALWrite 34%；Lock:transactionid 31%；LWLock:BufferContent 15%
+10:20:42  r3 uniform c200 serializable tps   1579.6  失敗 14.79%  重試過 36.45%  p95 329.73 ms  鎖等待 0.0008  LWLock:BufferContent 80%；LWLock:SerializableFinishedList 15%；LWLock:PredicateLockManager 1%
+10:21:16  r3 uniform c200 nolock       tps   4925.5  失敗 0.00%  重試過 0.00%  p95 128.57 ms  鎖等待 0.0304  LWLock:MultiXactOffsetSLRU 31%；LWLock:BufferContent 29%；LWLock:MultiXactOffsetBuffer 14%
+10:21:53  r3 uniform c200 for_update   tps  10084.7  失敗 0.00%  重試過 0.00%  p95 50.74 ms  鎖等待 0.3801  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 15%
+結束：2026-12-21T10:22:32+00:00；已重設 q01_tx

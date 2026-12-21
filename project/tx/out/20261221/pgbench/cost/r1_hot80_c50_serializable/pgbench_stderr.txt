@@ -1,0 +1,51 @@
+pgbench: error: client 23 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 5[678107971 (keysh), 678107971 (nokeyupd), 678108033 (keysh), 678108035 (keysh), 678108035 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 45 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 3[678211275 (nokeyupd), 678211277 (keysh), 678211277 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 7 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 9[678212583 (keysh), 678212583 (nokeyupd), 678212597 (keysh), 678212613 (keysh), 678212613 (nokeyupd), 678212614 (keysh), 678212616 (keysh), 678212618 (keysh), 678212626 (keysh)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 40 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 9[678212609 (keysh), 678212613 (keysh), 678212613 (nokeyupd), 678212618 (keysh), 678212618 (nokeyupd), 678212625 (keysh), 678212626 (keysh), 678212648 (keysh), 678212649 (keysh)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 35 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 4[678232883 (keysh), 678232883 (nokeyupd), 678232907 (keysh), 678232907 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 38 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 6[678262000 (keysh), 678262004 (keysh), 678262004 (nokeyupd), 678262015 (keysh), 678262015 (nokeyupd), 678262026 (keysh)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 24 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 4[678277684 (keysh), 678277708 (nokeyupd), 678277709 (keysh), 678277709 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 2 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 4[678314148 (nokeyupd), 678314158 (keysh), 678314169 (keysh), 678314169 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 33 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 10[678325048 (keysh), 678325053 (keysh), 678325065 (keysh), 678325066 (keysh), 678325069 (keysh), 678325088 (keysh), 678325101 (keysh), 678325101 (nokeyupd), 678325107 (keysh), 678325107 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 17 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating member: 0 4[678328161 (keysh), 678328161 (nokeyupd), 678328164 (keysh), 678328164 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: Run was aborted; the above results are incomplete.

@@ -1,0 +1,144 @@
+== 交易實驗 2026-12-21 17:56:57 台灣時間；輸出 tx/out/20261221；commit cc46ce0
+   未提交：?? project/tx/out/20261221/
+
+== [17:56:58] 0/6 建立 q01_tx
+== PostgreSQL：16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)；來源 q01 → 實驗庫 q01_tx
+== 已複製 q01 → q01_tx（1639 MB）
+== place_order（正本）→ place_order_nolock 的完整差異（只有這兩處）：
+1c1
+< CREATE OR REPLACE FUNCTION public.place_order(p_customer integer, p_products integer[], p_qty integer[])
+---
+> CREATE OR REPLACE FUNCTION public.place_order_nolock(p_customer integer, p_products integer[], p_qty integer[])
+24c24
+<           ORDER BY product_id FOR UPDATE) l;
+---
+>           ORDER BY product_id) l;   -- ← 交易實驗：FOR UPDATE 拿掉了
+== 函式清單：
+      proname       |                           args                            
+--------------------+-----------------------------------------------------------
+ place_order        | p_customer integer, p_products integer[], p_qty integer[]
+ place_order_atomic | p_customer integer, p_products integer[], p_qty integer[]
+ place_order_nolock | p_customer integer, p_products integer[], p_qty integer[]
+ tx_reset           | IN p_stock integer
+(4 rows)
+
+== 完成
+
+== [17:57:09] 1/6 兩條 session 逐步重現（tx/two_sessions.py）
+! 判定：庫存 1 件，成立 2 張訂單、賣出 2 件，最後庫存 -1 → 超賣
+! 判定：庫存 1 件，成立 1 張訂單、賣出 1 件，最後庫存 0 → 正確（只賣出庫存那 1 件）
+! 判定：庫存 1 件，成立 1 張訂單、賣出 1 件，最後庫存 0 → 正確（只賣出庫存那 1 件）
+! 判定：庫存 1 件，成立 1 張訂單、賣出 1 件，最後庫存 0 → 正確（只賣出庫存那 1 件）
+
+== [17:57:15] 2/6 500 人搶 100 件（tx/oversell_stress.py）
+超賣壓測（tx/oversell_stress.py）PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)，資料庫 q01_tx，商品 2，庫存 100，人數 [500]，每種 5 回合，重試上限 100 次
+開始：2026-12-21 09:57:15 UTC
+09:57:16.426  nolock       r1  500 人搶 100 件：成立 500｜售完被拒 0｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 500 張、賣出 500 件、庫存 -400｜全部完成 6130 ms、p95 5992 ms → 超賣 400 件
+09:57:23.111  for_update   r1  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 1296 ms、p95 1224 ms → 正確
+09:57:24.950  atomic       r1  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 393 ms、p95 381 ms → 正確
+09:57:25.894  serializable r1  500 人搶 100 件：成立 100｜售完被拒 325｜放棄 0｜錯誤 75｜序列化失敗 13751、死結 0（重試過的人 499）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 10492 ms、p95 10464 ms → 正確
+              錯誤訊息：53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×75
+09:57:36.931  for_update   r2  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 1321 ms、p95 1254 ms → 正確
+09:57:38.789  atomic       r2  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 371 ms、p95 364 ms → 正確
+09:57:39.720  serializable r2  500 人搶 100 件：成立 100｜售完被拒 379｜放棄 0｜錯誤 21｜序列化失敗 12619、死結 0（重試過的人 496）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 10342 ms、p95 10312 ms → 正確
+              錯誤訊息：53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×21
+09:57:50.604  nolock       r2  500 人搶 100 件：成立 500｜售完被拒 0｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 500 張、賣出 500 件、庫存 -400｜全部完成 4065 ms、p95 4028 ms → 超賣 400 件
+09:57:55.212  atomic       r3  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 193 ms、p95 185 ms → 正確
+09:57:55.941  serializable r3  500 人搶 100 件：成立 100｜售完被拒 382｜放棄 0｜錯誤 18｜序列化失敗 12761、死結 0（重試過的人 498）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 9477 ms、p95 9453 ms → 正確
+              錯誤訊息：53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×18
+09:58:05.955  nolock       r3  500 人搶 100 件：成立 500｜售完被拒 0｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 500 張、賣出 500 件、庫存 -400｜全部完成 3650 ms、p95 3612 ms → 超賣 400 件
+09:58:10.158  for_update   r3  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 485 ms、p95 457 ms → 正確
+09:58:11.175  serializable r4  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 13418、死結 0（重試過的人 498）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 7917 ms、p95 7893 ms → 正確
+09:58:19.630  nolock       r4  500 人搶 100 件：成立 500｜售完被拒 0｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 500 張、賣出 500 件、庫存 -400｜全部完成 3676 ms、p95 3629 ms → 超賣 400 件
+09:58:23.868  for_update   r4  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 497 ms、p95 464 ms → 正確
+09:58:24.905  atomic       r4  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 232 ms、p95 222 ms → 正確
+09:58:25.676  nolock       r5  500 人搶 100 件：成立 500｜售完被拒 0｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 500 張、賣出 500 件、庫存 -400｜全部完成 4792 ms、p95 4745 ms → 超賣 400 件
+09:58:31.019  for_update   r5  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 470 ms、p95 439 ms → 正確
+09:58:32.025  atomic       r5  500 人搶 100 件：成立 100｜售完被拒 400｜放棄 0｜錯誤 0｜序列化失敗 0、死結 0（重試過的人 0）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 213 ms、p95 206 ms → 正確
+09:58:32.788  serializable r5  500 人搶 100 件：成立 100｜售完被拒 332｜放棄 0｜錯誤 68｜序列化失敗 9078、死結 0（重試過的人 499）｜資料庫：訂單 100 張、賣出 100 件、庫存 0｜全部完成 8643 ms、p95 8625 ms → 正確
+              錯誤訊息：53200 not enough elements in RWConflictPool to record a read/write conflict（HINT: You might need to run fewer transactions at a time or increase max_connections.） ×68
+結束：2026-12-21 09:58:41 UTC；已重設 q01_tx（庫存 100 萬、清掉實驗訂單）
+
+== [17:58:41] 3/6 代價矩陣（tx/cost.py，python 量測端）
+代價量測（tx/cost.py，python）2026-12-21T09:58:43+00:00；3 格 × 4 種 × 3 輪 × 30 秒（暖機 12 × 10 秒）；預估 25 分鐘
+  暖機 hot80 c50 完成
+  暖機 hot80 c200 完成
+  暖機 uniform c200 完成
+10:01:23  r1 hot80   c50  nolock       tps    211.0  失敗 0.00%  重試過 0.00%  p95 999.99 ms  鎖等待 0.4521  Lock:transactionid 45%；LWLock:MultiXactMemberSLRU 30%；LWLock:BufferContent 11%
+10:01:56  r1 hot80   c50  for_update   tps   1718.7  失敗 0.00%  重試過 0.00%  p95 171.57 ms  鎖等待 0.8873  Lock:tuple 74%；Lock:transactionid 15%；LWLock:LockManager 6%
+10:02:29  r1 hot80   c50  atomic       tps   1570.6  失敗 0.00%  重試過 0.00%  p95 175.25 ms  鎖等待 0.657  Lock:transactionid 62%；LWLock:LockManager 29%；Lock:tuple 3%
+10:03:02  r1 hot80   c50  serializable tps    710.9  失敗 45.48%  重試過 86.21%  p95 56.29 ms  鎖等待 0.0083  LWLock:BufferContent 50%；LWLock:SerializableFinishedList 19%；LWLock:SerializableXactHash 4%
+10:03:35  r1 hot80   c200 nolock       tps    101.9  失敗 0.00%  重試過 0.00%  p95 8403.67 ms  鎖等待 0.5918  Lock:transactionid 59%；LWLock:BufferContent 27%；LWLock:LockManager 6%
+10:04:11  r1 hot80   c200 for_update   tps   1333.0  失敗 0.00%  重試過 0.00%  p95 865.62 ms  鎖等待 0.9093  Lock:tuple 84%；LWLock:LockManager 7%；Lock:transactionid 7%
+10:04:46  r1 hot80   c200 atomic       tps   1026.1  失敗 0.00%  重試過 0.00%  p95 1115.93 ms  鎖等待 0.5035  Lock:transactionid 48%；LWLock:LockManager 48%；Lock:tuple 2%
+10:05:21  r1 hot80   c200 serializable tps    120.2  失敗 64.11%  重試過 86.50%  p95 430.32 ms  鎖等待 0.0021  LWLock:BufferContent 76%；LWLock:MultiXactMemberSLRU 11%；LWLock:SerializableFinishedList 5%
+10:05:56  r1 uniform c200 nolock       tps   4862.1  失敗 0.00%  重試過 0.00%  p95 128.14 ms  鎖等待 0.0356  LWLock:BufferContent 28%；LWLock:MultiXactOffsetSLRU 27%；LWLock:MultiXactMemberSLRU 15%
+10:06:32  r1 uniform c200 for_update   tps  10265.4  失敗 0.00%  重試過 0.00%  p95 49.58 ms  鎖等待 0.3788  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 14%
+10:07:11  r1 uniform c200 atomic       tps  11400.1  失敗 0.00%  重試過 0.00%  p95 42.77 ms  鎖等待 0.3545  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 14%
+10:07:51  r1 uniform c200 serializable tps   1537.7  失敗 17.21%  重試過 35.70%  p95 336.32 ms  鎖等待 0.0005  LWLock:BufferContent 78%；LWLock:SerializableFinishedList 16%；LWLock:PredicateLockManager 2%
+10:08:26  r2 hot80   c50  for_update   tps   1695.1  失敗 0.00%  重試過 0.00%  p95 172.35 ms  鎖等待 0.9026  Lock:tuple 78%；Lock:transactionid 13%；LWLock:LockManager 4%
+10:08:59  r2 hot80   c50  atomic       tps    565.9  失敗 0.00%  重試過 0.00%  p95 489.79 ms  鎖等待 0.8036  Lock:transactionid 77%；LWLock:LockManager 15%；Lock:tuple 3%
+10:09:32  r2 hot80   c50  serializable tps    417.3  失敗 60.73%  重試過 91.93%  p95 59.1 ms  鎖等待 0.0212  LWLock:BufferContent 49%；LWLock:SerializableFinishedList 12%；LWLock:MultiXactMemberSLRU 8%
+10:10:05  r2 hot80   c50  nolock       tps    237.3  失敗 0.00%  重試過 0.00%  p95 999.36 ms  鎖等待 0.5609  Lock:transactionid 56%；LWLock:MultiXactMemberSLRU 20%；LWLock:BufferContent 9%
+10:10:38  r2 hot80   c200 for_update   tps    534.1  失敗 0.00%  重試過 0.00%  p95 2183.08 ms  鎖等待 0.8242  Lock:tuple 66%；Lock:transactionid 17%；LWLock:LockManager 16%
+10:11:13  r2 hot80   c200 atomic       tps    463.5  失敗 0.00%  重試過 0.00%  p95 2428.04 ms  鎖等待 0.646  Lock:transactionid 63%；LWLock:LockManager 34%；Lock:tuple 2%
+10:11:48  r2 hot80   c200 serializable tps    126.0  失敗 68.62%  重試過 89.06%  p95 451.46 ms  鎖等待 0.0015  LWLock:BufferContent 74%；LWLock:MultiXactMemberSLRU 13%；LWLock:SerializableFinishedList 5%
+10:12:22  r2 hot80   c200 nolock       tps     97.8  失敗 0.00%  重試過 0.00%  p95 8561.06 ms  鎖等待 0.5881  Lock:transactionid 59%；LWLock:BufferContent 28%；LWLock:LockManager 5%
+10:12:58  r2 uniform c200 for_update   tps   9967.9  失敗 0.00%  重試過 0.00%  p95 50.92 ms  鎖等待 0.3792  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 14%
+10:13:37  r2 uniform c200 atomic       tps  11834.5  失敗 0.00%  重試過 0.00%  p95 42.34 ms  鎖等待 0.3675  LWLock:WALWrite 34%；Lock:transactionid 31%；LWLock:BufferContent 15%
+10:14:17  r2 uniform c200 serializable tps   1566.1  失敗 13.63%  重試過 36.60%  p95 337.39 ms  鎖等待 0.001  LWLock:BufferContent 78%；LWLock:SerializableFinishedList 16%；LWLock:PredicateLockManager 2%
+10:14:52  r2 uniform c200 nolock       tps   4996.8  失敗 0.00%  重試過 0.00%  p95 126.8 ms  鎖等待 0.0319  LWLock:BufferContent 28%；LWLock:MultiXactOffsetSLRU 26%；LWLock:MultiXactMemberSLRU 16%
+10:15:29  r3 hot80   c50  atomic       tps   1548.3  失敗 0.00%  重試過 0.00%  p95 174.86 ms  鎖等待 0.653  Lock:transactionid 62%；LWLock:LockManager 29%；Lock:tuple 3%
+10:16:02  r3 hot80   c50  serializable tps    729.3  失敗 45.24%  重試過 86.41%  p95 55.72 ms  鎖等待 0.0076  LWLock:BufferContent 53%；LWLock:SerializableFinishedList 16%；LWLock:MultiXactOffsetSLRU 4%
+10:16:35  r3 hot80   c50  nolock       tps    217.7  失敗 0.00%  重試過 0.00%  p95 1020.23 ms  鎖等待 0.4916  Lock:transactionid 49%；LWLock:MultiXactMemberSLRU 28%；LWLock:BufferContent 11%
+10:17:07  r3 hot80   c50  for_update   tps   1703.7  失敗 0.00%  重試過 0.00%  p95 169.92 ms  鎖等待 0.9079  Lock:tuple 78%；Lock:transactionid 13%；LWLock:LockManager 4%
+10:17:41  r3 hot80   c200 atomic       tps   1037.2  失敗 0.00%  重試過 0.00%  p95 1110.08 ms  鎖等待 0.5179  Lock:transactionid 50%；LWLock:LockManager 46%；Lock:tuple 2%
+10:18:15  r3 hot80   c200 serializable tps    130.0  失敗 64.05%  重試過 86.59%  p95 418.72 ms  鎖等待 0.0027  LWLock:BufferContent 77%；LWLock:MultiXactMemberSLRU 10%；LWLock:SerializableFinishedList 5%
+10:18:50  r3 hot80   c200 nolock       tps    105.6  失敗 0.00%  重試過 0.00%  p95 8487.12 ms  鎖等待 0.5826  Lock:transactionid 58%；LWLock:BufferContent 29%；LWLock:MultiXactMemberSLRU 5%
+10:19:26  r3 hot80   c200 for_update   tps   1343.9  失敗 0.00%  重試過 0.00%  p95 872.76 ms  鎖等待 0.9071  Lock:tuple 85%；LWLock:LockManager 7%；Lock:transactionid 6%
+10:20:01  r3 uniform c200 atomic       tps  11863.8  失敗 0.00%  重試過 0.00%  p95 41.98 ms  鎖等待 0.37  LWLock:WALWrite 34%；Lock:transactionid 31%；LWLock:BufferContent 15%
+10:20:42  r3 uniform c200 serializable tps   1579.6  失敗 14.79%  重試過 36.45%  p95 329.73 ms  鎖等待 0.0008  LWLock:BufferContent 80%；LWLock:SerializableFinishedList 15%；LWLock:PredicateLockManager 1%
+10:21:16  r3 uniform c200 nolock       tps   4925.5  失敗 0.00%  重試過 0.00%  p95 128.57 ms  鎖等待 0.0304  LWLock:MultiXactOffsetSLRU 31%；LWLock:BufferContent 29%；LWLock:MultiXactOffsetBuffer 14%
+10:21:53  r3 uniform c200 for_update   tps  10084.7  失敗 0.00%  重試過 0.00%  p95 50.74 ms  鎖等待 0.3801  LWLock:WALWrite 35%；Lock:transactionid 30%；LWLock:BufferContent 15%
+結束：2026-12-21T10:22:32+00:00；已重設 q01_tx
+
+== [18:22:32] 4/6 pgbench 對照（tx/cost.py --tool pgbench）
+代價量測（tx/cost.py，pgbench）2026-12-21T10:22:33+00:00；3 格 × 4 種 × 1 輪 × 30 秒（暖機 12 × 10 秒）；預估 10 分鐘
+  暖機 hot80 c50 完成
+  暖機 hot80 c200 serializable：pgbench 中止（pgbench: error: client 40 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating membe）
+  暖機 hot80 c200 完成
+  暖機 uniform c200 serializable：pgbench 中止（pgbench: error: client 23 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record）
+  暖機 uniform c200 完成
+10:24:44  r1 hot80   c50  nolock       tps    213.6  失敗 0.00%  重試過 0.00%  p95 1001.61 ms  鎖等待 0.4697  Lock:transactionid 47%；LWLock:MultiXactMemberSLRU 29%；LWLock:BufferContent 11%
+10:25:15  r1 hot80   c50  for_update   tps   1704.8  失敗 0.00%  重試過 0.00%  p95 171.93 ms  鎖等待 0.8997  Lock:tuple 76%；Lock:transactionid 14%；LWLock:LockManager 4%
+10:25:47  r1 hot80   c50  atomic       tps   1302.2  失敗 0.00%  重試過 0.00%  p95 203.07 ms  鎖等待 0.6963  Lock:transactionid 66%；LWLock:LockManager 25%；Lock:tuple 3%
+10:26:19  r1 hot80   c50  serializable tps    798.9  失敗 46.61%  重試過 86.06%  p95 45.1 ms  鎖等待 0.007  【pgbench 中止】LWLock:BufferContent 53%；LWLock:SerializableFinishedList 11%；LWLock:MultiXactOffsetSLRU 6%
+10:26:50  r1 hot80   c200 nolock       tps    104.9  失敗 0.00%  重試過 0.00%  p95 11802.41 ms  鎖等待 0.5673  Lock:transactionid 57%；LWLock:BufferContent 30%；LWLock:LockManager 6%
+10:27:23  r1 hot80   c200 for_update   tps    864.1  失敗 0.00%  重試過 0.00%  p95 1320.41 ms  鎖等待 0.8843  Lock:tuple 75%；Lock:transactionid 13%；LWLock:LockManager 10%
+10:27:55  r1 hot80   c200 atomic       tps    975.9  失敗 0.00%  重試過 0.00%  p95 1193.64 ms  鎖等待 0.5048  Lock:transactionid 48%；LWLock:LockManager 48%；Lock:tuple 2%
+10:28:27  r1 hot80   c200 serializable tps    129.2  失敗 64.66%  重試過 87.88%  p95 385.77 ms  鎖等待 0.0022  LWLock:BufferContent 80%；LWLock:MultiXactMemberSLRU 11%；LWLock:MultiXactMemberBuffer 3%
+10:28:58  r1 uniform c200 nolock       tps   4845.3  失敗 0.00%  重試過 0.00%  p95 131.96 ms  鎖等待 0.0384  LWLock:BufferContent 28%；LWLock:MultiXactOffsetSLRU 27%；LWLock:MultiXactMemberSLRU 17%
+10:29:32  r1 uniform c200 for_update   tps  10898.5  失敗 0.00%  重試過 0.00%  p95 50.91 ms  鎖等待 0.417  LWLock:WALWrite 33%；Lock:transactionid 32%；LWLock:BufferContent 15%
+10:30:09  r1 uniform c200 atomic       tps  12175.3  失敗 0.00%  重試過 0.00%  p95 43.87 ms  鎖等待 0.4053  Lock:transactionid 34%；LWLock:WALWrite 33%；LWLock:BufferContent 14%
+10:30:46  r1 uniform c200 serializable tps   2394.4  失敗 0.22%  重試過 43.52%  p95 160.56 ms  鎖等待 0.0008  【pgbench 中止】LWLock:BufferContent 75%；LWLock:SerializableFinishedList 14%；LWLock:PredicateLockManager 3%
+結束：2026-12-21T10:31:18+00:00；已重設 q01_tx
+
+== [18:31:18] 5/6 隔離級別證據（tx/isolation.sh）
+== 4. READ COMMITTED 下仍會發生的異常（q01_tx）
+資料庫 q01_tx，伺服器預設 default_transaction_isolation = read committed
+[1 不可重複讀] READ COMMITTED   第一次讀 stock=1,000,000；T2 下單 #7643873 買 3 件並提交；同一交易再讀 stock=999,997 → 發生
+[1 不可重複讀] REPEATABLE READ  第一次讀 stock=999,997；T2 下單 #7643874 買 3 件並提交；同一交易再讀 stock=999,997 → 沒有發生
+[2 幻讀    ] READ COMMITTED   第一次數商品 1 的待出貨訂單 2 筆；T2 新增訂單 #7643875；同一交易再數 3 筆 → 發生
+[2 幻讀    ] REPEATABLE READ  第一次數商品 1 的待出貨訂單 3 筆；T2 新增訂單 #7643876；同一交易再數 3 筆 → 沒有發生
+[3 讀偏斜  ] READ COMMITTED   畫面 stock=999,992 + 已售=11 = 1,000,003；實際不變式 1,000,000（T2 的訂單 #7643877 在兩條 SQL 之間提交） → 發生
+[3 讀偏斜  ] REPEATABLE READ  畫面 stock=999,989 + 已售=11 = 1,000,000；實際不變式 1,000,000（T2 的訂單 #7643878 在兩條 SQL 之間提交） → 沒有發生
+[4 遺失更新] READ COMMITTED   兩邊都讀到 999,986、各寫回「讀到的值 - 1」；成功扣 2 次，stock 999,986 → 999,985 → 發生
+[4 遺失更新] REPEATABLE READ  兩邊都讀到 999,985、各寫回「讀到的值 - 1」；T2 收到 40001 could not serialize access due to concurrent update（要重試）；成功扣 1 次，stock 999,985 → 999,984 → 沒有發生
+[5 寫入偏差] READ COMMITTED   兩邊都先查到這位顧客有 0、0 張待出貨訂單，各自下單；最後有 2 張（規則：最多 1 張） → 發生
+[5 寫入偏差] REPEATABLE READ  兩邊都先查到這位顧客有 0、0 張待出貨訂單，各自下單；最後有 2 張（規則：最多 1 張） → 發生
+[5 寫入偏差] SERIALIZABLE     兩邊都先查到這位顧客有 0、0 張待出貨訂單，各自下單；第二筆收到 40001（要重試，重試時會看到已有一張而放棄）；最後有 1 張（規則：最多 1 張） → 沒有發生
+
+== [18:31:21] 6/6 摘要（tx/summarize.py）
+已寫入 tx/out/20261221/summary.md
+
+== 完成，共 34 分鐘。下一步：python3 tools/build_tx_report.py --data tx/out/20261221

@@ -1,0 +1,17 @@
+pgbench (16.15 (Ubuntu 16.15-0ubuntu0.24.04.1))
+transaction type: tx/out/20261221/pgbench/cost/scripts/hot80_serializable.sql
+scaling factor: 1
+query mode: simple
+number of clients: 50
+number of threads: 8
+maximum number of tries: 10
+duration: 30 s
+number of transactions actually processed: 24122
+number of failed transactions: 21062 (46.614%)
+number of serialization failures: 21062 (46.614%)
+number of deadlock failures: 0 (0.000%)
+number of transactions retried: 38883 (86.055%)
+total number of retries: 259579
+latency average = 33.414 ms (including failures)
+initial connection time = 31.537 ms
+tps = 798.860519 (without initial connection time)

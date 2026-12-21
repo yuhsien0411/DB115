@@ -1,0 +1,406 @@
+pgbench: error: client 30 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 129 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 178 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 27 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 190 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 171 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 160 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 161 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 192 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 168 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 164 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 153 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 65 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 123 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 188 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 107 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 152 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 197 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 81 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 46 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 37 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 166 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 83 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 189 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 108 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 143 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 106 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 3 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 157 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 148 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 40 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 21 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 128 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 1 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 121 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 11 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 50 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 53 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 51 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 60 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 19 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 62 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 72 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 177 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 149 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 140 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 57 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 39 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 119 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 6 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 112 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 150 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 78 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 82 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 151 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 29 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 99 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 144 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 142 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 194 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 55 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 88 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 146 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 172 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 93 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record a read/write conflict
+HINT:  You might need to run fewer transactions at a time or increase max_connections.
+CONTEXT:  SQL statement "INSERT INTO orders (order_id, customer_id, order_date, status, amount)
+    SELECT v_order, p_customer, current_date, 'pending', sum(p.price * x.qty)
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty) JOIN products p ON p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 31 at SQL statement
+pgbench: error: client 169 script 0 aborted in command 8 query 0: ERROR:  new multixact has more than one updating member: 0 3[679764454 (keysh), 679764454 (nokeyupd), 679764456 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 12 script 0 aborted in command 8 query 0: ERROR:  new multixact has more than one updating member: 0 3[679856741 (keysh), 679856741 (nokeyupd), 679856866 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: client 47 script 0 aborted in command 8 query 0: ERROR:  new multixact has more than one updating member: 0 3[679856808 (keysh), 679856808 (nokeyupd), 679856866 (nokeyupd)]
+CONTEXT:  SQL statement "UPDATE products p SET stock = p.stock - x.qty
+    FROM unnest(v_pids, v_qtys) AS x(pid, qty)
+    WHERE p.product_id = x.pid"
+PL/pgSQL function place_order_nolock(integer,integer[],integer[]) line 40 at SQL statement
+pgbench: error: Run was aborted; the above results are incomplete.

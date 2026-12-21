@@ -1,0 +1,19 @@
+代價量測（tx/cost.py，pgbench）2026-12-21T10:22:33+00:00；3 格 × 4 種 × 1 輪 × 30 秒（暖機 12 × 10 秒）；預估 10 分鐘
+  暖機 hot80 c50 完成
+  暖機 hot80 c200 serializable：pgbench 中止（pgbench: error: client 40 script 0 aborted in command 23 query 0: ERROR:  new multixact has more than one updating membe）
+  暖機 hot80 c200 完成
+  暖機 uniform c200 serializable：pgbench 中止（pgbench: error: client 23 script 0 aborted in command 8 query 0: ERROR:  not enough elements in RWConflictPool to record）
+  暖機 uniform c200 完成
+10:24:44  r1 hot80   c50  nolock       tps    213.6  失敗 0.00%  重試過 0.00%  p95 1001.61 ms  鎖等待 0.4697  Lock:transactionid 47%；LWLock:MultiXactMemberSLRU 29%；LWLock:BufferContent 11%
+10:25:15  r1 hot80   c50  for_update   tps   1704.8  失敗 0.00%  重試過 0.00%  p95 171.93 ms  鎖等待 0.8997  Lock:tuple 76%；Lock:transactionid 14%；LWLock:LockManager 4%
+10:25:47  r1 hot80   c50  atomic       tps   1302.2  失敗 0.00%  重試過 0.00%  p95 203.07 ms  鎖等待 0.6963  Lock:transactionid 66%；LWLock:LockManager 25%；Lock:tuple 3%
+10:26:19  r1 hot80   c50  serializable tps    798.9  失敗 46.61%  重試過 86.06%  p95 45.1 ms  鎖等待 0.007  【pgbench 中止】LWLock:BufferContent 53%；LWLock:SerializableFinishedList 11%；LWLock:MultiXactOffsetSLRU 6%
+10:26:50  r1 hot80   c200 nolock       tps    104.9  失敗 0.00%  重試過 0.00%  p95 11802.41 ms  鎖等待 0.5673  Lock:transactionid 57%；LWLock:BufferContent 30%；LWLock:LockManager 6%
+10:27:23  r1 hot80   c200 for_update   tps    864.1  失敗 0.00%  重試過 0.00%  p95 1320.41 ms  鎖等待 0.8843  Lock:tuple 75%；Lock:transactionid 13%；LWLock:LockManager 10%
+10:27:55  r1 hot80   c200 atomic       tps    975.9  失敗 0.00%  重試過 0.00%  p95 1193.64 ms  鎖等待 0.5048  Lock:transactionid 48%；LWLock:LockManager 48%；Lock:tuple 2%
+10:28:27  r1 hot80   c200 serializable tps    129.2  失敗 64.66%  重試過 87.88%  p95 385.77 ms  鎖等待 0.0022  LWLock:BufferContent 80%；LWLock:MultiXactMemberSLRU 11%；LWLock:MultiXactMemberBuffer 3%
+10:28:58  r1 uniform c200 nolock       tps   4845.3  失敗 0.00%  重試過 0.00%  p95 131.96 ms  鎖等待 0.0384  LWLock:BufferContent 28%；LWLock:MultiXactOffsetSLRU 27%；LWLock:MultiXactMemberSLRU 17%
+10:29:32  r1 uniform c200 for_update   tps  10898.5  失敗 0.00%  重試過 0.00%  p95 50.91 ms  鎖等待 0.417  LWLock:WALWrite 33%；Lock:transactionid 32%；LWLock:BufferContent 15%
+10:30:09  r1 uniform c200 atomic       tps  12175.3  失敗 0.00%  重試過 0.00%  p95 43.87 ms  鎖等待 0.4053  Lock:transactionid 34%；LWLock:WALWrite 33%；LWLock:BufferContent 14%
+10:30:46  r1 uniform c200 serializable tps   2394.4  失敗 0.22%  重試過 43.52%  p95 160.56 ms  鎖等待 0.0008  【pgbench 中止】LWLock:BufferContent 75%；LWLock:SerializableFinishedList 14%；LWLock:PredicateLockManager 3%
+結束：2026-12-21T10:31:18+00:00；已重設 q01_tx
