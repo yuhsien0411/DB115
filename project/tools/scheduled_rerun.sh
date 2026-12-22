@@ -8,12 +8,12 @@
 #   bash tools/scheduled_rerun.sh --steps "C B"            # 只跑指定的步驟（補跑；可寫進已有資料的批次）
 #   bash tools/scheduled_rerun.sh --cancel                 # 取消（會先顯示排程內容，輸入 yes 才取消）
 #
-# 步驟名稱：main（主矩陣）、cross（交叉檢查）、C（實驗 C）、B（實驗 B）；暖機一律先跑。
+# 步驟名稱：main（主矩陣）、cross（交叉檢查）、C（實驗 C）、c50（只跑 PG hot80 c50，D54）、B（實驗 B）；暖機一律先跑。
 # 含 main 或 cross 時，批次資料夾不能已有 runs.csv（同一輪會被後跑的蓋掉）。
 # 指令下完就會脫離終端機在背景等待，關掉 VS Code 的終端機分頁也不影響。
 # 但容器必須一直活著：VS Code 視窗不能關、Windows 不能登出／關機／睡眠（鎖定螢幕可以）。
 #
-# 順序：開跑前確認 → 暖機（煙霧測試，不採用）→ 主矩陣 → 交叉檢查 → 實驗 C → 實驗 B → 摘要。
+# 順序：開跑前確認 → 暖機（煙霧測試，不採用）→ 主矩陣 → 交叉檢查 → 實驗 C → c50 → 實驗 B → 摘要。
 # 任何一步失敗（開跑前確認沒過、有指令結束碼不為 0）就停在那一步，不往下跑，等人看 log。
 # 全部紀錄寫在 <批次>/scheduled_run.log。
 set -u
@@ -31,14 +31,14 @@ while [ $# -gt 0 ]; do
     --out) OUT="$2"; shift ;;
     --steps) STEPS="$2"; shift ;;
     --cancel) CANCEL=1 ;;
-    -h|--help) sed -n 2,20p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,21p "$0"; exit 0 ;;
     *) echo "未知參數：$1" >&2; exit 64 ;;
   esac
   shift
 done
 
 for st in $STEPS; do
-  case "$st" in main|cross|C|B) ;; *) echo "未知步驟：$st（可用 main cross C B）" >&2; exit 64 ;; esac
+  case "$st" in main|cross|C|c50|B) ;; *) echo "未知步驟：$st（可用 main cross C c50 B）" >&2; exit 64 ;; esac
 done
 has_step() { case " $STEPS " in *" $1 "*) return 0 ;; esac; return 1; }
 
@@ -101,7 +101,7 @@ if [ -z "${SCHEDULED_RERUN_CHILD:-}" ]; then
     >>"$LOGFILE" 2>&1 </dev/null &
   echo $! >"$PIDFILE"
   mins=5; has_step main && mins=$((mins + 60)); has_step cross && mins=$((mins + 10))
-  has_step C && mins=$((mins + 10)); has_step B && mins=$((mins + 18))
+  has_step C && mins=$((mins + 10)); has_step c50 && mins=$((mins + 5)); has_step B && mins=$((mins + 18))
   echo "台灣時間 $(tw "$TARGET") 開跑，步驟：暖機 $STEPS，寫到 $OUT/（下指令時間 $(tw "$(date +%s)")）" >"$INFOFILE"
   echo
   echo "已排程：台灣時間 $(tw "$TARGET") 開跑，結果寫到 $OUT/"
@@ -161,6 +161,7 @@ log "步驟：$STEPS"
 has_step main  && step "主矩陣"   --out "$OUT" --no-crash
 has_step cross && step "交叉檢查" --out "$OUT" --no-main --no-crash --crosscheck
 has_step C     && step "實驗 C"   --out "$OUT" --scenarios hot5 --concurrency 200 --no-crash
+has_step c50   && step "PG hot80 c50" --out "$OUT" --backends pg --scenarios hot80 --concurrency 50 --no-crash
 has_step B     && step "實驗 B"   --out "$OUT" --no-main --no-crash --nprod "1000 2000 4000 10000"
 
 log "整批摘要"

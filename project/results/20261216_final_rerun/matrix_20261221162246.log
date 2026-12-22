@@ -1,0 +1,16 @@
+[OK] 殘留的實驗行程或網站：0 個
+[OK] PostgreSQL 其他 client 連線：0 條
+[OK] Redis 其他 client 連線：0 條
+[OK] PostgreSQL 名額：需要 200（取樣器另 1 條），max_connections=500
+[OK] Redis 名額：需要 200，maxclients=10000
+[OK] 檔案描述元上限（ulimit -n）：1048576，至少需要 456
+全部通過，可以開始壓測。
+[2026-12-21 16:22:46] 開始：main=1 rounds=[1 2 3] concurrency=[50] scenarios=[hot80] backends=[pg] T=5 crosscheck=0 nprod=[] crash_T=[]x3
+[2026-12-21 16:22:46] RUN [1/3] python3 run_cell.py --backend pg --scenario hot80 --concurrency 50 --round 1 --results results/20261216_final_rerun
+[2026-12-21 16:24:17] EXIT 0 [1/3] 完成 33%  python3 run_cell.py --backend pg --scenario hot80 --concurrency 50 --round 1 --results results/20261216_final_rerun
+[2026-12-21 16:24:17] RUN [2/3] python3 run_cell.py --backend pg --scenario hot80 --concurrency 50 --round 2 --results results/20261216_final_rerun
+[2026-12-21 16:25:47] EXIT 0 [2/3] 完成 66%  python3 run_cell.py --backend pg --scenario hot80 --concurrency 50 --round 2 --results results/20261216_final_rerun
+[2026-12-21 16:25:47] RUN [3/3] python3 run_cell.py --backend pg --scenario hot80 --concurrency 50 --round 3 --results results/20261216_final_rerun
+[2026-12-21 16:27:18] EXIT 0 [3/3] 完成 100%  python3 run_cell.py --backend pg --scenario hot80 --concurrency 50 --round 3 --results results/20261216_final_rerun
+[2026-12-21 16:27:18] 結束：0 個指令結束碼不為 0（明細見 results/20261216_final_rerun/matrix_20261221162246.log；那幾格是否可用看 runs.csv 的 notes）
+[2026-12-21 16:27:18] 摘要：results/20261216_final_rerun/summary.md
