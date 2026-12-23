@@ -1,5 +1,0 @@
-tool,round,scenario,conc,variant,started_at,duration_s,tps,txns,failed,failed_ser,failed_deadlock,failed_other,ser_errors,deadlock_errors,retried_txns,total_retries,lat_avg_ms,p95_ms,client_cpu,aborted,error_messages,fail_pct,retried_pct,wasted_pct,lock_share,top_waits,db_rollback,db_deadlocks,checkpoints,min_stock
-python,1,hot80,50,for_update,2026-12-20T16:15:03+00:00,5,1692.4,8462,0,0,0,0,0,0,0,0,28.863,171.31,0.07,0,,0.0,0.0,0.0,0.8966,Lock:tuple 79%；Lock:transactionid 10%；LWLock:LockManager 5%,0,0,0,99995844
-python,1,hot80,50,atomic,2026-12-20T16:15:10+00:00,5,1523.8,7619,0,0,0,0,0,0,0,0,32.165,178.56,0.07,0,,0.0,0.0,0.0,0.6559,Lock:transactionid 62%；LWLock:LockManager 29%；Lock:tuple 4%,0,0,0,99996242
-python,1,hot80,200,for_update,2026-12-20T16:15:18+00:00,5,1324.6,6623,0,0,0,0,0,0,0,0,135.968,795.24,0.06,0,,0.0,0.0,0.0,0.8565,Lock:tuple 80%；LWLock:LockManager 11%；Lock:transactionid 6%,0,0,0,99996593
-python,1,hot80,200,atomic,2026-12-20T16:15:27+00:00,5,1073.4,5367,0,0,0,0,0,0,0,0,165.124,941.15,0.05,0,,0.0,0.0,0.0,0.5188,Lock:transactionid 48%；LWLock:LockManager 44%；Lock:tuple 4%,0,0,0,99997238

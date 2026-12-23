@@ -7,6 +7,7 @@
   表 4  Redis 遺失視窗：強制中斷後少算的上下界，與提案判準 3 的門檻比較（D41 前為「吞吐 × T」）
   表 5  三條成功判準逐輪判定（提案第四節：200 併發，3 次都成立才算通過）
   表 S  穩定性：每格三輪吞吐 max ÷ min，> 1.10 要整格重跑（設計書第三節第 5 點）；並列各輪 PG checkpoint 次數（D48）
+        給 --rerun 時，已重跑的格子在表 S 改標「已重跑」，另列重跑結果（D56）
   表 A  設計書實驗 A 的預期逐條對照（成立／不成立）
   表 X  工具交叉檢查：同場景、同輪 pgbench 與 loader 打 PG 的差距；Redis ÷ PG 兩種算法
   表 B  實驗 B：q01_nprod 均勻打前 N 件的鎖等待比例與吞吐
@@ -366,6 +367,8 @@ def table_criteria(runs_path, crash_path, duration, interval, conc=200, need=3):
     out += ["| 輪 | 判準 1 PG／Redis | PG 熱點鎖等待 > 50% | PG 打散鎖等待 < 5% | PG p95 熱點÷打散 ≥ 3 | Redis p95 熱點÷打散 < 1.5 | 取樣間隔 | 判準 2 |",
             "|---:|---|---:|---:|---:|---:|---|---|"]
     c1_ok, c2_ok, c2_conform = [], [], True
+    item_names = ["PG 熱點鎖等待 > 50%", "PG 打散鎖等待 < 5%", "PG p95 熱點÷打散 ≥ 3", "Redis p95 熱點÷打散 < 1.5"]
+    item_fail = [0] * len(item_names)
     for rnd in rounds:
         ph, pu = latest.get(("pg", "hot80", rnd)), latest.get(("pg", "uniform1000", rnd))
         rh, ru = latest.get(("redis", "hot80", rnd)), latest.get(("redis", "uniform1000", rnd))
@@ -381,6 +384,7 @@ def table_criteria(runs_path, crash_path, duration, interval, conc=200, need=3):
         conform = ev == {0.1}
         c2_conform &= conform
         c2_ok.append(all(items) and conform)
+        item_fail = [n + (not it) for n, it in zip(item_fail, items)]
         show = lambda v, good, f: "—" if v is None else f(v) + ("" if good else " ✗")
         out.append(f"| {rnd} | {ok(c1[0])}／{ok(c1[1])} | {show(lh, items[0], pct)} | {show(lu, items[1], pct)} | "
                    f"{show(px, items[2], lambda v: f'{v:.2f}')} | {show(rx, items[3], lambda v: f'{v:.2f}')} | "
@@ -389,9 +393,13 @@ def table_criteria(runs_path, crash_path, duration, interval, conc=200, need=3):
     if not rounds:
         out.append("| — | 尚無 200 併發的輪次 | | | | | | |")
     enough = len(rounds) >= need
-    out += ["", f"- **判準 1**：{'通過' if enough and all(c1_ok) else '不通過'}"
-            f"（{sum(c1_ok)}／{len(rounds)} 輪成立）",
-            f"- **判準 2**：{'通過' if enough and all(c2_ok) else '不通過'}（{sum(c2_ok)}／{len(rounds)} 輪成立）"
+    failed = [f"{n}（{k}／{len(rounds)} 輪未達）" for n, k in zip(item_names, item_fail) if k]
+    out += ["", f"- **判準 1**（門檻：熱點流量下，兩方案 SUM(view_count) 增量 − 成功次數 ＝ 0）："
+            f"{'通過' if enough and all(c1_ok) else '不通過'}（{sum(c1_ok)}／{len(rounds)} 輪成立）",
+            "- **判準 2**（門檻：每 100 ms 取樣；PG 熱點鎖等待 > 50%、打散 < 5%；PG 熱點 p95 ≥ 打散 p95 × 3；"
+            f"Redis 熱點 p95 ÷ 打散 p95 < 1.5；四項都成立）：{'通過' if enough and all(c2_ok) else '不通過'}"
+            f"（{sum(c2_ok)}／{len(rounds)} 輪成立）"
+            + (f"；未達的是 {'、'.join(failed)}" if failed else "")
             + ("" if c2_conform else "；有輪次的取樣間隔不是提案規定的 100 ms，不能照提案判定")]
 
     crash = []
@@ -409,36 +417,65 @@ def table_criteria(runs_path, crash_path, duration, interval, conc=200, need=3):
         parts.append(f"T={t:g}：{len(xs)} 次（{', '.join(v) or '無'}）"
                      + ("" if proposal or not xs else "，**用的是舊門檻（吞吐×T），不是提案的門檻**")
                      + (f"，**{short} 次負載未滿 {CRASH_WARMUP_S} 秒就中斷，不符提案共同條件**" if short else ""))
-    out.append(f"- **判準 3**：{'通過' if c3 else '不通過或無法判定'}（{'；'.join(parts)}）"
+    out.append("- **判準 3**（門檻：T＝1、5 秒，熱點壓測中 SIGKILL Redis；遺失量 ≤ 最後一批成功寫入 PG 的快照"
+               f"取得之後才確認成功的請求數）：{'通過' if c3 else '不通過或無法判定'}（{'；'.join(parts)}）"
                "；T＝2、10 是實驗 D 的延伸，不計入")
     return out
 
 
-def table_stability(g):
-    """設計書第三節第 5 點：同一格 3 輪吞吐 max ÷ min ≤ 1.10 才拿來下結論。"""
+def ckpt(r):
+    """一輪正式期內開始的 PG checkpoint 次數（括號內為 WAL 寫滿觸發的次數，D48）。"""
+    n, req = note_val(r["notes"], "checkpoints_in_measure"), note_val(r["notes"], "checkpoints_req_in_measure")
+    if n is None:
+        return "?" if "checkpoints_in_measure=?" in (r["notes"] or "") else "—"
+    return f"{n:g}" + (f"（{req:g}）" if req is not None else "")
+
+
+def each_ops(rows):
+    return "、".join(f"r{r['round']} {fmt(num(r['success_ops_per_s']))}" for r in rows)
+
+
+def each_ckpt(rows):
+    return "、".join(f"r{r['round']} {ckpt(r)}" for r in rows)
+
+
+def table_stability(g, rerun=None, rerun_label=None):
+    """設計書第三節第 5 點：同一格 3 輪吞吐 max ÷ min ≤ 1.10 才拿來下結論。
+    rerun＝重跑資料夾分好組的有效輪（D56）：超過門檻、且重跑資料夾裡有同一格的，判定改為「已重跑」，
+    並在下方另列重跑結果；這些格子不再列入「需要重跑」。"""
+    rerun = rerun or {}
     out = ["## 表 S　穩定性：每格三輪吞吐 max ÷ min", "",
            f"超過 {STABLE_MAX:.2f} 的格子要整格重跑一次（手動），兩次都寫進報告。只有 1 輪的格子無法判斷。"
            "各輪 checkpoint＝正式期內開始的 PG checkpoint 次數，括號內是因 WAL 寫滿觸發的次數（D48；"
            "「—」＝D48 之前的程式沒有記錄）。checkpoint 是整台 PG 共用的，Redis 方案也一併列出。", "",
            "| 方案 | 流量 | 併發 | 輪數 | 各輪 ops/s | 各輪 checkpoint | max ÷ min | 判定 |",
            "|---|---|---:|---:|---|---|---:|---|"]
-    flagged = []
-
-    def ckpt(r):
-        n, req = note_val(r["notes"], "checkpoints_in_measure"), note_val(r["notes"], "checkpoints_req_in_measure")
-        if n is None:
-            return "?" if "checkpoints_in_measure=?" in (r["notes"] or "") else "—"
-        return f"{n:g}" + (f"（{req:g}）" if req is not None else "")
+    flagged, redone = [], []
     for (b, s, c), rows in sorted(g.items(), key=lambda kv: (kv[0][0], kv[0][1], kv[0][2])):
         rows = sorted(rows, key=lambda r: int(r["round"]))
         sp = cell(rows)["spread"]
         bad = sp is not None and sp > STABLE_MAX
-        if bad:
+        if bad and (b, s, c) in rerun:
+            redone.append(((b, s, c), rows, sp))
+            verdict = "已重跑（見下表）"
+        elif bad:
             flagged.append(f"{b}/{s}/c{c}（{sp:.3f}）")
-        each = "、".join(f"r{r['round']} {fmt(num(r['success_ops_per_s']))}" for r in rows)
-        cks = "、".join(f"r{r['round']} {ckpt(r)}" for r in rows)
-        out.append(f"| {b} | {s} | {c} | {len(rows)} | {each} | {cks} | {fmt(sp, 3)} | "
-                   f"{'—' if sp is None else '**要重跑**' if bad else '穩定'} |")
+            verdict = "**要重跑**"
+        else:
+            verdict = "—" if sp is None else "穩定"
+        out.append(f"| {b} | {s} | {c} | {len(rows)} | {each_ops(rows)} | {each_ckpt(rows)} | {fmt(sp, 3)} | {verdict} |")
+    if redone:
+        out += ["", f"### 重跑結果（`{rerun_label}`）", "",
+                f"上表超過 {STABLE_MAX:.2f} 的 {len(redone)} 格已依設計書整格重跑一次，兩次並列；"
+                "依規則只重跑一次，重跑後仍超過門檻的格子不再追加。", "",
+                "| 方案 | 流量 | 併發 | 第一次 max ÷ min | 重跑輪數 | 重跑各輪 ops/s | 重跑各輪 checkpoint | 重跑 max ÷ min | 重跑後 |",
+                "|---|---|---:|---:|---:|---|---|---:|---|"]
+        for (b, s, c), rows, sp in redone:
+            rr = sorted(rerun[(b, s, c)], key=lambda r: int(r["round"]))
+            sp2 = cell(rr)["spread"]
+            after = "—" if sp2 is None else "仍超過門檻" if sp2 > STABLE_MAX else "穩定"
+            out.append(f"| {b} | {s} | {c} | {fmt(sp, 3)} | {len(rr)} | {each_ops(rr)} | {each_ckpt(rr)} | "
+                       f"{fmt(sp2, 3)} | {after} |")
     return out, flagged
 
 
@@ -612,6 +649,8 @@ def main():
     ap.add_argument("--rounds", type=int, default=3, help="每格應有的有效輪數，不足會標 ⚠")
     ap.add_argument("--duration", default="60", help="只取這個正式期長度（秒）；any＝不篩選（煙霧測試用）")
     ap.add_argument("--interval", type=float, default=5, help="Redis 主矩陣的回寫間隔 T（秒）")
+    ap.add_argument("--rerun", help="重跑資料夾（如 results/20261216_final_rerun）：表 S 超過門檻的格子改標「已重跑」並列出重跑結果，"
+                    "摘要開頭不再列為需要重跑（D56）")
     args = ap.parse_args()
     if not (args.runs and args.failures):
         d = args.dir or latest_batch()
@@ -623,10 +662,16 @@ def main():
 
     valid, dropped, other, superseded = load_runs(args.runs, duration, args.interval)
     g = group(valid)
-    stability, unstable = table_stability(g)
+    rerun_g, rerun_label = None, None
+    if args.rerun:
+        rerun_runs = os.path.join(args.rerun, "runs.csv")
+        rerun_g = group(load_runs(rerun_runs, duration, args.interval)[0])
+        rerun_label = os.path.relpath(os.path.abspath(args.rerun), ROOT)
+    stability, unstable = table_stability(g, rerun_g, rerun_label)
     lines = ["# 題01 量測摘要", "",
              f"- 產生時間：{time.strftime('%Y-%m-%d %H:%M:%S')}（由 `tools/summarize.py` 從結果檔計算）",
-             f"- 來源：`{os.path.relpath(args.runs, ROOT)}`、`{os.path.relpath(args.failures, ROOT)}`",
+             f"- 來源：`{os.path.relpath(args.runs, ROOT)}`、`{os.path.relpath(args.failures, ROOT)}`"
+             + (f"；重跑：`{rerun_label}/runs.csv`（只用在表 S）" if rerun_label else ""),
              f"- 機器：{machine()}",
              f"- 篩選：正式期 {args.duration} 秒、Redis 回寫間隔 T={args.interval:g} 秒；其他設定的 {other} 列不納入",
              f"- 有效輪數：{len(valid)}；排除：{len(dropped)}"

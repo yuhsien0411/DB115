@@ -1,5 +1,0 @@
-{"event": "worker_start", "run_id": "crash_hot80_c20_T2_r1_20261213154233", "interval_s": 2.0, "ts": 1797176554.612846}
-{"event": "flush", "final": false, "changed": 927, "redis_sum": 2218563721, "snap_ts": 1797176556.615912, "ms": 63.3, "ts": 1797176556.679216}
-{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2218712259, "snap_ts": 1797176558.616385, "ms": 53.83, "ts": 1797176558.670218}
-{"event": "redis_unreachable", "error": "ConnectionError", "final": true, "ts": 1797176560.495807}
-{"event": "worker_stop", "code": 0, "ts": 1797176560.496491}

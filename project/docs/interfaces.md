@@ -159,9 +159,11 @@ python3 tools/preflight.py [--db q01] [--redis-host localhost] [--redis-port 637
 ```
 python3 tools/summarize.py [--dir results/<批次>] [--runs <dir>/runs.csv] [--failures <dir>/failures.csv]
                            [--out <dir>/summary.md] [--rounds 3] [--duration 60|any] [--interval 5]
+                           [--rerun results/<批次>_rerun]
 ```
 - 沒給 `--dir` 時用 `results/` 底下最新、已有 `runs.csv` 的日期批次。
 - 只取正式期 `--duration` 秒、Redis 回寫間隔 `--interval` 秒的列；同一格同一輪有多次時只取最後一次。
+- `--rerun`：重跑資料夾（同樣篩選）。表 S 超過 1.10、且重跑資料夾有同一格的，改標「已重跑」並在表下並列重跑結果，摘要開頭不再列為需要重跑；其他表不受影響（D56）。
 - 輸出 Markdown：表 1 吞吐、平均延遲與 p95（含 Redis CPU、正式期 BGSAVE）、表 2 鎖競爭代價（p95 熱點 − p95 均勻）、表 3 鎖等待取樣頻率、表 4 遺失視窗（含 `loss_ratio`、回寫耗時、負載是否滿 30 秒）、表 5 判準逐輪判定，以及設計書對照用的表 S 穩定性、表 A 實驗 A 預期、表 X 工具交叉檢查、表 B 商品數 N、表 C hot5 ÷ hot80（D46）。沒給 `--out` 時印到 stdout。
 - 讀每輪 `raw_log_path` 下的 `waits.csv`、`waits_summary.json`；排除 notes 含 `RUN VOID`、`MISMATCH` 或吞吐／p95 缺值的列；表 4 另排除 `criterion3=VOID` 與 notes 無法解析的故障實驗。
 

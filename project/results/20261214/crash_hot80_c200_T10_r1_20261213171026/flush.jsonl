@@ -1,7 +1,0 @@
-{"event": "worker_start", "run_id": "crash_hot80_c200_T10_r1_20261213171026", "interval_s": 10.0, "ts": 1797181826.805468}
-{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2447261867, "snap_ts": 1797181836.815432, "ms": 69.12, "ts": 1797181836.884557}
-{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2448214348, "snap_ts": 1797181846.815369, "ms": 40.42, "ts": 1797181846.855796}
-{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2449143936, "snap_ts": 1797181856.815365, "ms": 31.38, "ts": 1797181856.846747}
-{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2450070149, "snap_ts": 1797181866.813521, "ms": 25.11, "ts": 1797181866.838637}
-{"event": "redis_unreachable", "error": "ConnectionError", "final": true, "ts": 1797181875.938908}
-{"event": "worker_stop", "code": 0, "ts": 1797181875.939491}

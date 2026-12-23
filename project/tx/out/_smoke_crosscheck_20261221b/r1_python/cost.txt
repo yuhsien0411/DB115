@@ -1,8 +1,0 @@
-代價量測（tx/cost.py，python）2026-12-20T16:41:11+00:00；2 格 × 2 種 × 1 輪 × 5 秒（暖機 4 × 2 秒）；預估 1 分鐘
-  暖機 hot80 c50 完成
-  暖機 hot80 c200 完成
-16:41:30  r1 hot80   c50  for_update   tps   1718.2  失敗 0.00%  重試過 0.00%  p95 168.76 ms  鎖等待 0.9109  Lock:tuple 82%；Lock:transactionid 9%；LWLock:LockManager 3%
-16:41:38  r1 hot80   c50  atomic       tps   1559.4  失敗 0.00%  重試過 0.00%  p95 169.35 ms  鎖等待 0.6551  Lock:transactionid 61%；LWLock:LockManager 29%；Lock:tuple 4%
-16:41:45  r1 hot80   c200 for_update   tps   1347.0  失敗 0.00%  重試過 0.00%  p95 781.4 ms  鎖等待 0.9008  Lock:tuple 84%；LWLock:LockManager 7%；Lock:transactionid 6%
-16:41:55  r1 hot80   c200 atomic       tps   1078.4  失敗 0.00%  重試過 0.00%  p95 935.43 ms  鎖等待 0.5599  Lock:transactionid 51%；LWLock:LockManager 41%；Lock:tuple 5%
-結束：2026-12-20T16:42:03+00:00；已重設 q01_tx
