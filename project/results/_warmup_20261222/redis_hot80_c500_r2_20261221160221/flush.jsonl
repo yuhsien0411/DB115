@@ -1,0 +1,4 @@
+{"event": "worker_start", "run_id": "redis_hot80_c500_r2_20261221160221", "interval_s": 5.0, "ts": 1797868941.988014}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 2966872264, "snap_ts": 1797868946.993629, "ms": 50.87, "ts": 1797868947.044498}
+{"event": "flush", "final": true, "changed": 1000, "redis_sum": 2967154876, "snap_ts": 1797868950.521965, "ms": 17.85, "ts": 1797868950.539819}
+{"event": "worker_stop", "code": 0, "ts": 1797868950.540483}

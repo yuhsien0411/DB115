@@ -1,0 +1,7 @@
+{"event": "worker_start", "run_id": "redis_hot80_c200_r1_20261223082250", "interval_s": 5.0, "ts": 1798014170.717181}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 3008295270, "snap_ts": 1798014175.720681, "ms": 86.42, "ts": 1798014175.807107}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 3008714604, "snap_ts": 1798014180.720677, "ms": 45.68, "ts": 1798014180.766363}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 3009127359, "snap_ts": 1798014185.720668, "ms": 41.46, "ts": 1798014185.76213}
+{"event": "flush", "final": false, "changed": 1000, "redis_sum": 3009555073, "snap_ts": 1798014190.719144, "ms": 44.62, "ts": 1798014190.763767}
+{"event": "flush", "final": true, "changed": 1000, "redis_sum": 3009795590, "snap_ts": 1798014194.138852, "ms": 21.16, "ts": 1798014194.160021}
+{"event": "worker_stop", "code": 0, "ts": 1798014194.160561}
