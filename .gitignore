@@ -24,3 +24,4 @@ project/docs/tasks/*.log
 project/tx/out/.run_all.lock
 
 .claude
+video/
